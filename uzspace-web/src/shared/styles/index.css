@@ -1,0 +1,92 @@
+@import 'tailwindcss';
+@import '@fontsource-variable/onest';
+
+/* Фирменный цвет — сама шкала NDVI. Интерфейс нейтральный, цвет живёт в данных. */
+@theme {
+  --color-bg-0: #0d130f;
+  --color-bg-1: #121a15;
+  --color-bg-2: #19231d;
+  --color-line: #26322a;
+  --color-line-2: #36453b;
+  --color-fg-1: #e8eee6;
+  --color-fg-2: #9aa89d;
+  --color-fg-3: #7f8d83;
+  --color-ink: #ecf2e8;
+  --color-soil: #b8814f;
+  --color-straw: #e6d25a;
+  --color-leaf: #7cc055;
+  --color-forest: #1f9a4a;
+  --color-alert: #ff6b57;
+
+  --font-sans: 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
+
+  --radius-sm: 4px;
+  --radius-md: 6px;
+  --radius-lg: 8px;
+  --shadow-float: 0 6px 24px rgb(0 0 0 / 0.5), 0 0 0 1px rgb(255 255 255 / 0.04);
+
+  --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
+  --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
+  --animate-pulse-ring: pulse-ring 2s var(--ease-out) infinite;
+  --animate-shimmer: shimmer 1.4s linear infinite;
+  @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(255 107 87 / 0.55); } 100% { box-shadow: 0 0 0 16px rgb(255 107 87 / 0); } }
+  @keyframes shimmer { to { background-position: -200% 0; } }
+}
+
+:root { color-scheme: dark; }
+html, body, #root { height: 100%; }
+body { margin: 0; background: var(--color-bg-0); color: var(--color-fg-1); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+:focus-visible { outline: 2px solid var(--color-straw); outline-offset: 2px; }
+::selection { background: rgb(230 210 90 / 0.3); }
+button { font: inherit; }
+button, a, select, [role='slider'] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
+p { text-wrap: pretty; }
+h1, h2 { text-wrap: balance; }
+.sr-only-focus:not(:focus) { position: absolute; width: 1px; height: 1px; overflow: hidden; clip: rect(0 0 0 0); white-space: nowrap; }
+
+/* Шкала NDVI как элемент айдентики */
+.ndvi-ramp { background: linear-gradient(90deg, #1e5f9a 0%, #8c5a32 10%, #c8aa5a 28%, #e6d25a 42%, #8cbe46 62%, #32963c 82%, #0a642d 100%); }
+
+/* MapLibre */
+.maplibregl-ctrl-scale { background: rgb(13 19 15 / 0.75) !important; color: var(--color-fg-2) !important; border-color: var(--color-fg-3) !important; font-family: var(--font-sans); font-size: 10px; }
+.maplibregl-canvas { outline: none; }
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after { animation-duration: 0.01ms !important; animation-iteration-count: 1 !important; transition-duration: 0.01ms !important; scroll-behavior: auto !important; }
+}
+@media print {
+  body { background: #fff; color: #111; }
+  .no-print { display: none !important; }
+}
+
+/* Автодемо шторки на главной: один и тот же цикл для маски и линии */
+@keyframes swipe-clip {
+  0%, 8% { clip-path: inset(0 0 0 100%); animation-timing-function: var(--ease-in-out); }
+  42% { clip-path: inset(0 0 0 0%); }
+  56% { clip-path: inset(0 0 0 0%); animation-timing-function: var(--ease-in-out); }
+  90%, 100% { clip-path: inset(0 0 0 100%); }
+}
+@keyframes swipe-line {
+  0%, 8% { left: 100%; animation-timing-function: var(--ease-in-out); }
+  42% { left: 0%; }
+  56% { left: 0%; animation-timing-function: var(--ease-in-out); }
+  90%, 100% { left: 100%; }
+}
+.swipe-clip { animation: swipe-clip 12s infinite; animation-play-state: var(--play, running); }
+.swipe-line { animation: swipe-line 12s infinite; animation-play-state: var(--play, running); }
+@media (prefers-reduced-motion: reduce) {
+  .swipe-clip { animation: none !important; clip-path: inset(0 0 0 50%); }
+  .swipe-line { animation: none !important; left: 50%; }
+}
+
+/* Главная: координатная сетка поверх сцены */
+.orbital-grid {
+  background-image: linear-gradient(to right, rgb(255 255 255 / 0.03) 1px, transparent 1px), linear-gradient(to bottom, rgb(255 255 255 / 0.03) 1px, transparent 1px);
+  background-size: 72px 72px;
+  mask-image: linear-gradient(to bottom, #000 0%, #000 55%, transparent 100%);
+}
+@keyframes icon-scan { 0%, 100% { transform: translateX(-14px); } 50% { transform: translateX(14px); } }
+@keyframes icon-ring { 0% { transform: scale(0.6); opacity: 0.9; } 100% { transform: scale(1.7); opacity: 0; } }
+@keyframes icon-rise { 0%, 100% { transform: translateY(0); } 50% { transform: translateY(-5px); } }
+@keyframes icon-draw { 0% { stroke-dashoffset: 90; } 60%, 100% { stroke-dashoffset: 0; } }
+@keyframes icon-rise-bar { from { transform: scaleY(0.82); } to { transform: scaleY(1); } }

@@ -1,0 +1,20 @@
+# зависимости и сборки
+node_modules/
+dist/
+dist-standalone/
+*.tsbuildinfo
+
+# результаты тестов
+test-results/
+playwright-report/
+
+# локальные и секретные файлы
+.env
+.env.*
+!.env.example
+*.local
+.claude/settings.local.json
+
+# сгенерированный автономный файл (10 МБ): собирается командой npm run build:standalone
+UZSPACE-standalone.html
+undefined/

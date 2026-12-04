@@ -1,0 +1,29 @@
+import territory from './fixtures/territory.json';
+import dates from './fixtures/dates.json';
+import plots from './fixtures/plots.json';
+
+// Все подготовленные пары: файлы analysis-<from>_<to>.json подхватываются автоматически.
+const files = import.meta.glob('./fixtures/analysis-*.json', { eager: true, import: 'default' });
+const analyses: Record<string, unknown> = Object.fromEntries(
+  Object.entries(files).map(([path, json]) => [path.match(/analysis-(.+)\.json$/)![1], json]),
+);
+
+export interface MockResult { status: number; body: unknown; delay: number }
+const err = (status: number, code: string, message: string, details?: unknown): MockResult => ({ status, delay: 0, body: { error: { code, message, details } } });
+
+/** Контракт API поверх локальных фикстур. Используется и MSW (обычная сборка), и встроенным перехватчиком (автономный HTML). */
+export function resolveMock(url: URL, failRequested: boolean): MockResult | null {
+  const path = url.pathname.replace(/^.*\/api\/v1/, '');
+  if (path === '/territory') return { status: 200, body: territory, delay: 150 };
+  if (path === '/dates') return { status: 200, body: dates, delay: 150 };
+  if (path === '/plots') return failRequested ? { ...err(503, 'SERVICE_UNAVAILABLE', 'Данные по участкам временно недоступны'), delay: 250 } : { status: 200, body: plots, delay: 250 };
+  if (path === '/health') return { status: 200, body: { status: 'ok' }, delay: 0 };
+  if (path === '/analyses') {
+    const base = failRequested ? err(503, 'SERVICE_UNAVAILABLE', 'Подготовленный результат временно недоступен') : null;
+    if (base) return { ...base, delay: 900 };
+    const found = analyses[`${url.searchParams.get('from')}_${url.searchParams.get('to')}`];
+    if (!found) return { ...err(404, 'PAIR_UNAVAILABLE', 'Для выбранной пары дат нет подготовленного результата', { availablePairs: dates.pairs }), delay: 900 };
+    return { status: 200, body: found, delay: 900 };
+  }
+  return null;
+}
