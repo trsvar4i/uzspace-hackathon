@@ -77,7 +77,7 @@ test.describe('Связность и выгрузка', () => {
     expect(text.charCodeAt(0)).toBe(0xfeff);
     expect(text).toContain('Rank;Plot;Area, ha');
     expect(text).toContain('Plot 1');
-    expect(text).toContain('Demo data');
+    expect(text).toContain('Working assumptions');
   });
 
   test('карточки главной ведут в нужный раздел', async ({ page }) => {

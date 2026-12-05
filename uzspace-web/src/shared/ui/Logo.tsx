@@ -31,7 +31,7 @@ const cells: Cell[] = (() => {
 export function LogoMark({ className, animated = true }: { className?: string; animated?: boolean }) {
   const w = S - PAD * 2;
   return (
-    <svg viewBox="0 0 64 64" className={cn('size-7 shrink-0', className)} aria-hidden>
+    <svg viewBox="0 0 64 64" className={cn('size-[34px] shrink-0', className)} aria-hidden>
       <path d="M6 16V8a2 2 0 0 1 2-2h8M48 6h8a2 2 0 0 1 2 2v8M58 48v8a2 2 0 0 1-2 2h-8M16 58H8a2 2 0 0 1-2-2v-8" fill="none" stroke="var(--color-extra)" strokeWidth="2" strokeLinecap="round" />
       {cells.map((c, i) => c.right
         ? <rect key={i} x={c.x} y={c.y} width={w} height={w} rx=".6" fill="var(--color-accent)" fillOpacity={c.op} />
@@ -46,7 +46,7 @@ export function LogoMark({ className, animated = true }: { className?: string; a
 /** Знак и слово: «TERRA» плотнее, «X» акцентом, «IS» легче. */
 export function Logo({ className, markClassName }: { className?: string; markClassName?: string }) {
   return (
-    <span translate="no" className={cn('inline-flex items-center gap-2 text-[15px] leading-none tracking-tight', className)}>
+    <span translate="no" className={cn('inline-flex items-center gap-2.5 text-[18px] leading-none tracking-tight', className)}>
       <LogoMark className={markClassName} />
       <span><b className="font-bold">TERRA</b><b className="font-bold text-accent">X</b><span className="font-medium">IS</span></span>
     </span>

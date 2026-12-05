@@ -30,7 +30,7 @@ const areaKm2 = (g: { coordinates: number[][][] }) => {
 
 const now = Date.now();
 const state = {
-  aois: [{ id: 'a0000000-0000-4000-8000-000000000001', name: 'Demo forest block', geometry: poly, created_at: iso(now - 30 * DAY) }] as Aoi[],
+  aois: [{ id: 'a0000000-0000-4000-8000-000000000001', name: 'Forest block', geometry: poly, created_at: iso(now - 30 * DAY) }] as Aoi[],
   jobs: [] as Job[],
   monitors: [] as Monitor[],
   alerts: [] as Alert[],

@@ -363,7 +363,7 @@ export default function LandingPage() {
 
         <footer className="relative z-10 bg-bg py-8">
           <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 text-xs text-fg-3 sm:flex-row md:px-10">
-            <div className="flex items-center gap-3"><Logo className="text-text" markClassName="size-6" /><span>{t('landing.footerNote')}</span></div>
+            <div className="flex items-center gap-3"><Logo className="text-text" markClassName="size-[29px]" /><span>{t('landing.footerNote')}</span></div>
             <div className="text-fg-3">{t('landing.footerArea')}</div>
           </div>
         </footer>

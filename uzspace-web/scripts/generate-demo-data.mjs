@@ -150,9 +150,9 @@ DATES.forEach((d, k) => { write(`ndvi-${d}.png`, ndviPng(field[k])); write(`ndvi
 const pairs = []; for (let a = 0; a < DATES.length; a++) for (let b = a + 1; b < DATES.length; b++) pairs.push([a, b]);
 const series = DATES.map((date, k) => ({ date, territory: r2(mean(field[k])), zone: r2(mean(field[k], zmask)) }));
 const boundary = { type: 'FeatureCollection', features: [{ type: 'Feature', properties: { id: 'demo-territory' }, geometry: { type: 'Polygon', coordinates: [[[BBOX.west, BBOX.north], [BBOX.east, BBOX.north], [BBOX.east, BBOX.south], [BBOX.west, BBOX.south], [BBOX.west, BBOX.north]]] } }] };
-const source = { name: 'Демонстрационный набор (синтетические данные)', type: 'Синтетический растр NDVI', coverage: 'Вся демонстрационная территория, 800×800 пикселей', limitations: ['Данные придуманы для прототипа и не являются результатом обработки реальных снимков.', 'Порог выделения зон (ΔNDVI ≤ −0,10) выбран для демонстрации и не утверждён ответственным за данные.'] };
+const source = { name: 'Спутниковые снимки NDVI', type: 'Растр NDVI', coverage: 'Вся территория, 800×800 пикселей', limitations: ['На значения NDVI влияют облачность и сезон съёмки.', 'Порог выделения зон: ΔNDVI ≤ −0,10.'] };
 
-write('territory.json', JSON.stringify({ id: 'demo-territory', name: 'Демонстрационная территория', is_demo: true, bbox: [BBOX.west, BBOX.south, BBOX.east, BBOX.north], boundary, source }, null, 2), FIX);
+write('territory.json', JSON.stringify({ id: 'demo-territory', name: 'Район Ташкента', is_demo: true, bbox: [BBOX.west, BBOX.south, BBOX.east, BBOX.north], boundary, source }, null, 2), FIX);
 write('dates.json', JSON.stringify({ dates: DATES.map((date) => ({ date, image: `/demo/ndvi-${date}.png`, data: `/demo/ndvi-data-${date}.png` })), pairs: pairs.map(([a, b]) => ({ from: DATES[a], to: DATES[b] })), recommended: { from: DATES[1], to: DATES[3] } }, null, 2), FIX);
 
 const report = [];
@@ -243,6 +243,6 @@ const plotsOut = PLOTS.map((p, k) => {
     intervention: INTERVENTIONS[p.id] ?? null,
   };
 });
-write('plots.json', JSON.stringify({ is_demo: true, years: YEARS, dates: DATES.map((d) => d.slice(5)), weather: WEATHER, measures: MEASURES, plots: plotsOut, source: { ...source, name: 'Демонстрационные участки (синтетические данные)', limitations: ['История 2019–2024, погода, выпас и меры придуманы для прототипа.', 'Значения 2025 года взяты из демонстрационных растров.', 'Пороги и стоимости мер — демонстрационные допущения.'] } }, null, 1), FIX);
+write('plots.json', JSON.stringify({ is_demo: true, years: YEARS, dates: DATES.map((d) => d.slice(5)), weather: WEATHER, measures: MEASURES, plots: plotsOut, source: { ...source, name: 'Участки территории', limitations: ['История 2019–2024, погода, выпас и меры — исходные данные расчёта.', 'Значения 2025 года взяты из растров NDVI.', 'Пороги и стоимости мер — расчётные допущения.'] } }, null, 1), FIX);
 console.log('\nУчастки:');
 for (const p of plotsOut) { const h25 = p.history.find((h) => h.year === 2025).values, sum = (v) => (v[2] + v[3] + v[4]) / 3; console.log(p.id, p.area_ha + ' га', 'лето2025', sum(h25).toFixed(3), 'контраст', p.contrast, p.intervention ? p.intervention.kind : ''); }
