@@ -32,6 +32,9 @@ const prefetchWorkspace = () => {
 };
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+/** Доля шага прокрутки, за которую иконка модуля проигрывается целиком; остаток шага она стоит готовой, и только потом идёт следующий. */
+const ANIM_SHARE = 0.8;
+
 const steps = [1, 2, 3, 4].map((i) => ({ n: `0${i}`, title: `landing.st${i}`, text: `landing.st${i}Text` }));
 
 const cards = [
@@ -74,6 +77,7 @@ export default function LandingPage() {
   const ctl = useMemo(createCtl, []);
   const [busy, setBusy] = useState(false);
   const [mod, setMod] = useState(0);
+  const featRef = useRef<HTMLElement>(null);
   const modWrap = useRef<HTMLDivElement>(null);
   const modRail = useRef<HTMLSpanElement>(null);
   const pinned = typeof window !== 'undefined' && !reduced();
@@ -114,7 +118,11 @@ export default function LandingPage() {
       ScrollTrigger.create({
         trigger: modWrap.current, start: 'top top', end: 'bottom bottom',
         onUpdate: (self) => {
-          setMod(Math.min(cards.length - 1, Math.floor(self.progress * cards.length)));
+          // Прогресс прокрутки внутри шага ведёт анимацию иконки (--p) и полосу под вкладкой (--seg): без таймеров, ровно за пальцем
+          const raw = self.progress * cards.length, idx = Math.min(cards.length - 1, Math.floor(raw)), seg = Math.min(1, raw - idx);
+          setMod(idx);
+          featRef.current?.style.setProperty('--p', String(Math.min(1, seg / ANIM_SHARE)));
+          featRef.current?.style.setProperty('--seg', String(seg));
           if (modRail.current) modRail.current.style.transform = `scaleY(${self.progress})`;
         },
       });
@@ -173,7 +181,8 @@ export default function LandingPage() {
     if (!pinned || !el) return;
     const top = el.getBoundingClientRect().top + window.scrollY;
     const range = el.offsetHeight - window.innerHeight;
-    window.scrollTo({ top: top + ((i + 0.5) / cards.length) * range, behavior: 'smooth' });
+    // встаём в точку шага, где анимация иконки уже проиграна целиком
+    window.scrollTo({ top: top + ((i + ANIM_SHARE + 0.05) / cards.length) * range, behavior: 'smooth' });
   };
 
   /** Стрелки переключают модули, как в стандартном шаблоне вкладок. */
@@ -310,7 +319,7 @@ export default function LandingPage() {
         </section>
 
         {/* Что покажет продукт: мозаика разных по размеру плиток */}
-        <section id="features" className="relative z-10 bg-bg-2">
+        <section id="features" ref={featRef} className="relative z-10 bg-bg-2">
           <div ref={modWrap} style={pinned ? { height: `${cards.length * 55 + 45}vh` } : undefined}>
             <div className={pinned ? 'sticky top-0 flex h-dvh items-center py-16' : 'py-20 sm:py-28'}>
               <div className="mx-auto w-full max-w-6xl px-5 md:px-10">
@@ -321,7 +330,8 @@ export default function LandingPage() {
                     {pinned && <span aria-hidden className="absolute top-0 -left-4 hidden h-full w-px bg-extra/30 lg:block"><span ref={modRail} className="block h-full origin-top scale-y-0 bg-accent" /></span>}
                     {cards.map(({ k }, i) => (
                       <button key={k} data-reveal role="tab" tabIndex={mod === i ? 0 : -1} id={`mod-tab-${i}`} aria-selected={mod === i} aria-controls="mod-panel" aria-label={t(k)} onClick={() => goToModule(i)}
-                        className={`flex flex-1 cursor-pointer items-center justify-center gap-4 rounded-lg border p-3 text-left transition-colors duration-200 lg:flex-none lg:justify-start lg:p-4 ${mod === i ? 'border-accent bg-bg' : 'border-transparent hover:border-extra/50 hover:bg-bg/50'}`}>
+                        className={`relative flex flex-1 cursor-pointer items-center justify-center gap-4 overflow-hidden rounded-lg border p-3 text-left transition-colors duration-200 lg:flex-none lg:justify-start lg:p-4 ${mod === i ? 'border-accent bg-bg' : 'border-transparent hover:border-extra/50 hover:bg-bg/50'}`}>
+                        {mod === i && pinned && <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-[var(--seg,0)] bg-accent" />}
                         <span className={`text-sm tabular-nums transition-colors ${mod === i ? 'text-accent' : 'text-fg-3'}`}>0{i + 1}</span>
                         <span className={`hidden text-[15px] font-semibold transition-colors lg:inline ${mod === i ? 'text-text' : 'text-fg-2'}`}>{t(k)}</span>
                       </button>
@@ -330,7 +340,7 @@ export default function LandingPage() {
                   <div id="mod-panel" role="tabpanel" aria-labelledby={`mod-tab-${mod}`} className="relative flex min-h-72 flex-col justify-between overflow-hidden rounded-lg border border-extra/40 bg-bg p-6 sm:p-8">
                     <span aria-hidden className="absolute -top-6 right-4 text-[9rem] leading-none font-semibold tracking-[-0.06em] text-extra/15 select-none">0{mod + 1}</span>
                     <div key={mod} className="module-in relative">
-                      <div className="origin-top-left scale-[1.9] pb-14"><ModIcon /></div>
+                      <div className="icon-once origin-top-left scale-[1.9] pb-14"><ModIcon /></div>
                       <h3 className="mt-6 text-2xl font-semibold tracking-[-0.02em]">{t(cards[mod].k)}</h3>
                       <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-fg-2">{t(`${cards[mod].k}Text`)}</p>
                     </div>

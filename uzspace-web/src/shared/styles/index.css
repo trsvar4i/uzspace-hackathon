@@ -153,3 +153,6 @@ html[data-perf='none'] .swipe-line { left: 50%; }
 .logo-scan { animation: logo-scan 1.2s linear infinite; }
 @keyframes logo-scan { to { stroke-dashoffset: -8.4; } }
 @media (prefers-reduced-motion: reduce) { .logo-blink, .logo-scan { animation: none !important; } .logo-blink { fill-opacity: 0.3; } }
+
+/* Иконки модулей на главной ведёт прокрутка: --p от 0 до 1 задаёт, какая часть анимации проиграна (без таймеров) */
+.icon-once * { animation-duration: 2.6s !important; animation-iteration-count: 1 !important; animation-fill-mode: both !important; animation-play-state: paused !important; animation-delay: calc(var(--p, 1) * -2.6s) !important; }
