@@ -14,7 +14,7 @@ export const Card = ({ className, children }: { className?: string; children: Re
 export function Stat({ label, value, unit, tone }: { label: string; value: ReactNode; unit?: string; tone?: 'alert' }) {
   return (
     <div>
-      <div className="text-xs text-fg-3">{label}</div>
+      <div className="font-pixel text-[13px] font-bold tracking-[0.1em] text-fg-3 uppercase">{label}</div>
       <div className={cn('mt-1 text-3xl leading-none font-semibold tracking-[-0.02em] tabular-nums', tone === 'alert' && 'text-alert')}>
         {value}{unit && <span className="ml-1.5 text-sm font-medium text-fg-3">{unit}</span>}
       </div>
@@ -33,7 +33,7 @@ export function StatusPill({ status }: { status: JobState }) {
   const { t } = useT();
   const label = { queued: 'stQueued', running: 'stRunning', done: 'stDone', failed: 'stFailed', cancelled: 'stCancelled' }[status];
   return (
-    <span className={cn('inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 text-xs whitespace-nowrap', pill[status])}>
+    <span className={cn('inline-flex items-center gap-1.5 rounded-sm border px-1.5 py-0.5 font-pixel text-[13px] font-bold tracking-[0.06em] uppercase whitespace-nowrap', pill[status])}>
       {status === 'running' && <span aria-hidden className="size-1.5 animate-pulse rounded-full bg-accent" />}
       {t(`monitoring.${label}`)}
     </span>

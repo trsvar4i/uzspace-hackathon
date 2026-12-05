@@ -34,7 +34,7 @@ export default function MonitoringPage() {
           {tabs.map(([id, k]) => (
             <button key={id} role="tab" id={`mon-tab-${id}`} aria-selected={tab === id} aria-controls="mon-panel" tabIndex={tab === id ? 0 : -1} onClick={() => go(id)}
               onKeyDown={(e) => { const i = tabs.findIndex(([x]) => x === tab), n = e.key === 'ArrowRight' ? 1 : e.key === 'ArrowLeft' ? -1 : 0; if (n) { e.preventDefault(); const nx = tabs[(i + n + tabs.length) % tabs.length][0]; go(nx); document.getElementById(`mon-tab-${nx}`)?.focus(); } }}
-              className={cn('-mb-px flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 text-sm font-medium transition-colors duration-150', tab === id ? 'border-accent text-text' : 'border-transparent text-fg-2 hover:text-text')}>
+              className={cn('-mb-px flex shrink-0 cursor-pointer items-center gap-2 border-b-2 px-4 py-2.5 font-pixel text-[15px] font-bold tracking-[0.08em] uppercase transition-colors duration-150', tab === id ? 'border-accent text-text' : 'border-transparent text-fg-2 hover:text-text')}>
               {t(`monitoring.${k}`)}
               {id === 'alerts' && unread > 0 && <span className="rounded-full bg-alert px-1.5 py-px text-[11px] leading-4 font-semibold text-bg" aria-label={t('monitoring.unreadCount', { n: unread })}>{unread}</span>}
             </button>

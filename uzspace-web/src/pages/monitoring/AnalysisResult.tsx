@@ -102,7 +102,7 @@ export function AnalysisResult({ jobId, onBack }: { jobId: string; onBack: () =>
       {a.patches.length === 0 ? <p className="text-sm text-fg-2">{t('monitoring.patchesEmpty')}</p> : (
         <div className="overflow-x-auto rounded-lg border border-line">
           <table className="w-full min-w-[34rem] border-collapse text-sm">
-            <thead className="bg-bg-2 text-left text-xs text-fg-3"><tr><th className="px-4 py-2.5 font-medium">{t('monitoring.colArea')}</th><th className="px-4 py-2.5 font-medium">{t('monitoring.colCause')}</th><th className="px-4 py-2.5 font-medium">{t('monitoring.colConfidence')}</th><th className="px-4 py-2.5 font-medium">{t('monitoring.colEvidence')}</th></tr></thead>
+            <thead className="bg-bg-2 text-left font-pixel text-[13px] tracking-[0.08em] text-fg-3 uppercase"><tr><th className="px-4 py-2.5 font-medium">{t('monitoring.colArea')}</th><th className="px-4 py-2.5 font-medium">{t('monitoring.colCause')}</th><th className="px-4 py-2.5 font-medium">{t('monitoring.colConfidence')}</th><th className="px-4 py-2.5 font-medium">{t('monitoring.colEvidence')}</th></tr></thead>
             <tbody>
               {a.patches.map((p, i) => (
                 <tr key={i} tabIndex={0} onMouseEnter={() => setFocus(i)} onMouseLeave={() => setFocus(null)} onFocus={() => setFocus(i)} onBlur={() => setFocus(null)}

@@ -19,12 +19,21 @@ export function HudFrame({ label, meta, children, className }: { label: string; 
   );
 }
 
-/** Подзаголовок секции: номер и название раздела. */
+/** Маркер раздела: столько точек, каким по счёту идёт раздел. Точки «выскакивают» по очереди, когда маркер попадает в окно. */
+export function DotMarker({ n, play = false, className }: { n: number; play?: boolean; className?: string }) {
+  return (
+    <span aria-hidden data-dots={play ? undefined : ''} className={cn('dots', play && 'is-in', className)}>
+      {Array.from({ length: n }, (_, i) => <i key={i} style={{ '--i': i } as React.CSSProperties} />)}
+    </span>
+  );
+}
+
+/** Подзаголовок секции: точки по номеру раздела и название точечным шрифтом. */
 export function Eyebrow({ n, children, className }: { n: string; children: ReactNode; className?: string }) {
   return (
-    <div className={cn('mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.18em] text-accent-lt uppercase', className)}>
-      <span aria-hidden className="h-px w-8 bg-current" />
-      <span>{n}</span><span aria-hidden>/</span><span>{children}</span>
+    <div className={cn('mb-5 flex items-center gap-3.5 font-pixel text-base font-extrabold tracking-[0.12em] text-accent uppercase', className)}>
+      <DotMarker n={Math.max(1, parseInt(n, 10) || 1)} />
+      <span>{children}</span>
     </div>
   );
 }

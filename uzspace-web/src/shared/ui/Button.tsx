@@ -16,9 +16,10 @@ const variants: Record<Variant, string> = {
   ghost: 'text-text-muted hover:text-text hover:bg-extra/15',
   danger: 'bg-alert text-bg font-medium hover:bg-alert/85',
 };
-const sizes = { sm: 'h-8 px-3 text-[13px]', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6 text-[15px]' };
+// min-h вместо h: подпись точечным шрифтом шире обычной и может уйти на вторую строку, кнопка тогда растёт, а не режет текст
+const sizes = { sm: 'min-h-8 px-3 py-1 text-[13px] leading-tight', md: 'min-h-10 px-4 py-1.5 text-sm leading-tight', lg: 'min-h-12 px-6 py-2 text-[15px] leading-tight' };
 
-const base = 'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97]';
+const base = 'font-pixel font-bold tracking-[0.05em] uppercase text-center inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97]';
 
 /** Ссылка с видом кнопки: один интерактивный элемент вместо вложенных <a><button>. */
 export function ButtonLink({ variant = 'solid', size = 'md', className, ...rest }: LinkProps & { variant?: Variant; size?: 'sm' | 'md' | 'lg' }) {
@@ -35,7 +36,7 @@ export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
       disabled={disabled || loading}
       aria-busy={loading || undefined}
       className={cn(
-        'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100',
+        'font-pixel font-bold tracking-[0.05em] uppercase text-center inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97] disabled:cursor-not-allowed disabled:opacity-40 disabled:active:scale-100',
         variants[variant], sizes[size], className,
       )}
       {...rest}

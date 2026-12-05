@@ -13,11 +13,12 @@ import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { createCtl } from '@/scenes/orbit/ctl';
 import { LiveCompare } from './LiveCompare';
 import { Starfield } from './Starfield';
+import { PixelField } from './PixelField';
 import { HeroFallback } from './HeroFallback';
 import { currentTier, useTier } from '@/shared/lib/device';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { CauseIcon, CompareIcon, NormIcon, PriorityIcon, RecoveryIcon, ZoneIcon } from './FeatureIcons';
-import { Eyebrow, HudFrame } from './Cosmos';
+import { DotMarker, Eyebrow, HudFrame } from './Cosmos';
 import { useT } from '@/shared/i18n';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
@@ -150,15 +151,15 @@ export default function LandingPage() {
   useLayoutEffect(() => {
     const host = root.current;
     if (!host) return;
-    const els = [...host.querySelectorAll<HTMLElement>('[data-reveal]')];
+    const els = [...host.querySelectorAll<HTMLElement>('[data-reveal], [data-dots]')];
     if (reduced() || typeof IntersectionObserver === 'undefined') return;
     const idx = new Map<Element, number>();
-    els.forEach((el) => { const n = idx.get(el.parentElement!) ?? 0; idx.set(el.parentElement!, n + 1); el.style.setProperty('--d', `${Math.min(n, 5) * 90}ms`); });
+    els.forEach((el) => { if (el.hasAttribute('data-dots')) return; const n = idx.get(el.parentElement!) ?? 0; idx.set(el.parentElement!, n + 1); el.style.setProperty('--d', `${Math.min(n, 5) * 90}ms`); });
     const io = new IntersectionObserver((entries) => entries.forEach((e) => {
       // «выше экрана» тоже считается показанным: так не остаётся пустых мест после перехода по якорю или перезагрузки на середине страницы
       if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('is-in'); io.unobserve(e.target); }
     }), { rootMargin: '0px 0px -8% 0px' });
-    els.forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+    els.forEach((el) => { if (!el.hasAttribute('data-dots')) el.classList.add('reveal'); io.observe(el); });
     // Запасной выход: если наблюдатель по какой-то причине не сработал, через 4 секунды всё, что уже выше нижнего края экрана, показываем
     const t = window.setTimeout(() => els.forEach((el) => { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in'); }), 4000);
     return () => { window.clearTimeout(t); io.disconnect(); els.forEach((el) => el.classList.remove('reveal', 'is-in')); };
@@ -257,9 +258,9 @@ export default function LandingPage() {
           <main id="main" ref={hero} className="pointer-events-none relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col px-5 pt-24 md:px-10 lg:pt-28">
             <div className="pointer-events-auto max-w-xl space-y-5 sm:space-y-6">
               <h1 data-intro className="text-[clamp(2.2rem,5.2vw,4.1rem)] leading-[1.06] font-semibold tracking-[-0.03em]">{t('landing.h1')}</h1>
-              <p data-intro className="max-w-lg text-base leading-relaxed text-fg-2 lg:text-lg">{t('landing.lead')}</p>
+              <p data-intro className="max-w-lg font-pixel font-bold tracking-[0.02em] text-base leading-relaxed text-fg-2 lg:text-lg">{t('landing.lead')}</p>
               <div data-intro className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
-                <button onClick={start} disabled={busy} className="group inline-flex cursor-pointer items-center gap-3 rounded-md bg-accent px-8 py-3.5 text-sm font-semibold text-bg transition-[background-color,transform] duration-150 hover:bg-accent/85 active:scale-[0.97] disabled:opacity-70 sm:px-9 sm:text-base">
+                <button onClick={start} disabled={busy} className="group inline-flex cursor-pointer items-center gap-3 rounded-md bg-accent px-8 py-3.5 font-pixel text-[15px] font-semibold tracking-[0.1em] uppercase text-bg transition-[background-color,transform] duration-150 hover:bg-accent/85 active:scale-[0.97] disabled:opacity-70 sm:px-9 sm:text-base">
                   <span aria-hidden className="size-2 rounded-full bg-bg transition-transform duration-200 group-hover:scale-125" />
                   {t('landing.cta')}
                   <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -274,7 +275,7 @@ export default function LandingPage() {
               <p className="mt-2 text-fg-2">{t(`${k}Text`)}</p>
             </div>
           ))}
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-5 z-10 text-center text-xs text-fg-3">{t('landing.scrollDown')}</div>
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-5 z-10 text-center font-pixel text-[13px] font-semibold tracking-[0.18em] text-fg-3 uppercase">{t('landing.scrollDown')}</div>
           {use3d && (
             <div aria-hidden className={`pointer-events-none absolute inset-0 z-0 overflow-hidden bg-bg transition-opacity duration-700 ${sceneReady ? 'opacity-0' : 'opacity-100'}`}>
               <div className="absolute -bottom-[42%] left-1/2 aspect-square w-[130%] -translate-x-1/2 rounded-full border-t border-extra bg-bg-2" />
@@ -290,11 +291,12 @@ export default function LandingPage() {
         {/* Живой пример: светлее первого экрана, отдельная полоса */}
         <section className="relative z-10 overflow-hidden bg-bg-2 py-20 sm:py-28">
           <div data-parallax="-8" aria-hidden className="pointer-events-none absolute -inset-y-16 inset-x-0"><Starfield max={rich ? 140 : 50} animated={rich} /></div>
+          <PixelField seed={11} count={8} />
           <div data-demo-wrap className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 md:px-10 lg:grid-cols-[1fr_minmax(0,min(52vh,520px))] lg:gap-20">
             <div>
               <div data-reveal><Eyebrow n="01">{t('landing.s1')}</Eyebrow></div>
               <h2 data-reveal className="max-w-[16ch] text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em]">{t('landing.s1Title')}</h2>
-              <p data-reveal className="mt-5 max-w-[46ch] text-lg leading-relaxed text-fg-2">{t('landing.s1Text')}</p>
+              <p data-reveal className="mt-5 max-w-[46ch] font-pixel font-bold tracking-[0.02em] text-lg leading-relaxed text-fg-2">{t('landing.s1Text')}</p>
               <Link data-reveal to="/about" className="mt-6 inline-flex items-center gap-2 text-accent underline decoration-accent/40 underline-offset-4 transition-colors duration-150 hover:text-text">{t('landing.s1Link')} <ArrowRight aria-hidden className="size-4" /></Link>
             </div>
             <div data-reveal className="relative">
@@ -306,6 +308,7 @@ export default function LandingPage() {
         {/* Как это работает: бордовая полоса, вертикальный ход с крупными номерами */}
         <section className="relative z-10 overflow-hidden bg-bg py-20 sm:py-28">
           <div data-parallax="-8" aria-hidden className="pointer-events-none absolute -inset-y-16 inset-x-0"><Starfield max={rich ? 160 : 50} animated={rich} /></div>
+          <PixelField seed={23} count={9} />
           <div className="relative mx-auto grid max-w-6xl gap-12 px-5 md:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow n="02">{t('landing.s2')}</Eyebrow>
@@ -314,10 +317,10 @@ export default function LandingPage() {
             <ol data-steps className="divide-y divide-white/10">
               {steps.map((st) => (
                 <li data-reveal key={st.n} className="grid grid-cols-[4.5rem_1fr] items-baseline gap-5 py-7 first:pt-0 last:pb-0 sm:grid-cols-[6rem_1fr]">
-                  <span className="text-[clamp(2.6rem,6vw,4rem)] leading-none font-semibold tracking-[-0.04em] text-accent">{st.n}</span>
+                  <span className="font-pixel text-[clamp(2.8rem,6.5vw,4.4rem)] leading-none font-black tracking-[-0.02em] text-accent">{st.n}</span>
                   <div>
                     <h3 className="text-lg font-semibold">{t(st.title)}</h3>
-                    <p className="mt-2 max-w-[44ch] text-sm leading-relaxed text-fg-2">{t(st.text)}</p>
+                    <p className="mt-2 max-w-[44ch] font-pixel font-bold tracking-[0.02em] text-[15px] leading-relaxed text-fg-2">{t(st.text)}</p>
                   </div>
                 </li>
               ))}
@@ -327,7 +330,8 @@ export default function LandingPage() {
 
         {/* Что покажет продукт: мозаика разных по размеру плиток */}
         <section id="features" ref={featRef} className="relative z-10 bg-bg-2">
-          <div ref={modWrap} style={pinned ? { height: `${cards.length * 55 + 45}vh` } : undefined}>
+          <PixelField seed={37} count={12} />
+          <div ref={modWrap} className="relative" style={pinned ? { height: `${cards.length * 55 + 45}vh` } : undefined}>
             <div className={pinned ? 'sticky top-0 flex h-dvh items-center py-16' : 'py-20 sm:py-28'}>
               <div className="mx-auto w-full max-w-6xl px-5 md:px-10">
                 <Eyebrow n="03">{t('landing.s3')}</Eyebrow>
@@ -340,16 +344,17 @@ export default function LandingPage() {
                         className={`relative flex flex-1 cursor-pointer items-center justify-center gap-4 overflow-hidden rounded-lg border p-3 text-left transition-colors duration-200 lg:flex-none lg:justify-start lg:p-4 ${mod === i ? 'border-accent bg-bg' : 'border-transparent hover:border-extra/50 hover:bg-bg/50'}`}>
                         {mod === i && pinned && <span aria-hidden className="absolute inset-x-0 bottom-0 h-0.5 origin-left scale-x-[var(--seg,0)] bg-accent" />}
                         <span className={`text-sm tabular-nums transition-colors ${mod === i ? 'text-accent' : 'text-fg-3'}`}>0{i + 1}</span>
-                        <span className={`hidden text-[15px] font-semibold transition-colors lg:inline ${mod === i ? 'text-text' : 'text-fg-2'}`}>{t(k)}</span>
+                        <span className={`hidden font-pixel text-[15px] font-bold tracking-[0.06em] uppercase transition-colors lg:inline ${mod === i ? 'text-text' : 'text-fg-2'}`}>{t(k)}</span>
                       </button>
                     ))}
                   </div>
                   <div id="mod-panel" role="tabpanel" aria-labelledby={`mod-tab-${mod}`} className="relative flex min-h-72 flex-col justify-between overflow-hidden rounded-lg border border-extra/40 bg-bg p-6 sm:p-8">
                     <span aria-hidden className="absolute -top-6 right-4 text-[9rem] leading-none font-semibold tracking-[-0.06em] text-extra/15 select-none">0{mod + 1}</span>
                     <div key={mod} className="module-in relative">
+                      <DotMarker n={mod + 1} play className="mb-5 text-accent" />
                       <div className="icon-once origin-top-left scale-[1.9] pb-14"><ModIcon /></div>
                       <h3 className="mt-6 text-2xl font-semibold tracking-[-0.02em]">{t(cards[mod].k)}</h3>
-                      <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-fg-2">{t(`${cards[mod].k}Text`)}</p>
+                      <p className="mt-3 max-w-[48ch] font-pixel font-bold tracking-[0.02em] text-base leading-relaxed text-fg-2">{t(`${cards[mod].k}Text`)}</p>
                     </div>
                     <Link to={cards[mod].to} className="group relative mt-8 inline-flex w-fit items-center gap-2 text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-text">
                       {cards[mod].to.startsWith('/plots') ? t('pages.openPlots') : t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
@@ -363,11 +368,12 @@ export default function LandingPage() {
 
         {/* Финальный призыв: бирюзовая полоса */}
         <section data-cta-wrap className="relative z-10 overflow-hidden bg-extra text-bg py-24 sm:py-32">
-          <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+          <PixelField seed={51} count={9} tone="dark" />
+          <div className="relative mx-auto grid max-w-6xl items-center gap-14 px-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
             <div>
               <div data-reveal><Eyebrow n="04" className="text-bg">{t('landing.s4')}</Eyebrow></div>
               <h2 data-reveal className="max-w-[16ch] text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.03em]">{t('landing.s4Title')}</h2>
-              <p data-reveal className="mt-5 max-w-[46ch] text-lg font-medium leading-relaxed text-bg">{t('landing.s4Text')}</p>
+              <p data-reveal className="mt-5 max-w-[46ch] font-pixel text-lg font-bold leading-relaxed text-bg">{t('landing.s4Text')}</p>
               <div data-reveal className="mt-8">
                 <Link to="/workspace?from=2025-06-10&to=2025-08-05&run=1" className="group inline-flex items-center gap-3 rounded-md bg-bg px-8 py-3.5 text-base font-semibold text-text transition-[background-color,transform] duration-150 hover:bg-bg-2 active:scale-[0.97]">
                   {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />

@@ -7,7 +7,7 @@ export function Panel({ title, action, className, children, ...rest }: { title?:
     <section className={cn('border-t border-line py-4 first:border-t-0', className)} {...rest}>
       {(title || action) && (
         <header className="mb-2.5 flex items-center justify-between gap-2">
-          {title && <h2 className="text-[13px] font-medium text-fg-2">{title}</h2>}
+          {title && <h2 className="font-pixel text-[14px] font-bold tracking-[0.1em] text-fg-2 uppercase">{title}</h2>}
           {action}
         </header>
       )}
