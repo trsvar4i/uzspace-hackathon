@@ -69,12 +69,12 @@ void main() {
   vec2 ground = sphereHit(o,ray,uRadius);
   float start = max(0.0,outer.x), finish = outer.y;
   if (ground.x > 0.0) finish = min(finish,ground.x);
-  float stepSize = max(0.0,finish-start)/8.0;
+  float stepSize = max(0.0,finish-start)/6.0;
   vec3 scattering = vec3(0.0);
   float opticalDepth = 0.0;
   float cosine = dot(ray,uSun);
   float phase = 0.75*(1.0+cosine*cosine);
-  for (int i=0;i<8;i++) {
+  for (int i=0;i<6;i++) {
     vec3 p = o + ray*(start+(float(i)+0.5)*stepSize);
     float altitude = max(0.0,(length(p)-uRadius)/uRadius);
     float density = exp(-altitude/0.0015);

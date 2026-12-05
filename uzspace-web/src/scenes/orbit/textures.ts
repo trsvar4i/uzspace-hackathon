@@ -91,7 +91,7 @@ export function missionPatchTexture(): THREE.CanvasTexture {
     const hh = i === 1 || i === 3 ? 4 : fh / 3; const y = fy + (i === 0 ? 0 : i === 1 ? fh / 3 : i === 2 ? fh / 3 + 4 : i === 3 ? fh / 3 * 2 + 4 : fh / 3 * 2 + 8);
     ctx.fillStyle = col as string; ctx.fillRect(fx, y, fw, hh);
   });
-  ctx.fillStyle = '#fff'; ctx.font = '700 118px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('UZSPACE', W / 2, 190);
+  ctx.fillStyle = '#fff'; ctx.font = '700 104px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('TERRAXIS', W / 2, 190);
   ctx.strokeStyle = '#DA7B93'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(W / 2, 290, 250, 46, -0.06, 0.1, Math.PI - 0.1); ctx.stroke();
   ctx.fillStyle = '#E5675C'; ctx.beginPath(); ctx.arc(W / 2 + 232, 300, 13, 0, 6.283); ctx.fill();
   ctx.fillStyle = '#C9D3D2'; ctx.font = '500 36px system-ui, sans-serif'; ctx.fillText('NDVI · EARTH OBSERVATION', W / 2, 352);

@@ -1,5 +1,6 @@
-import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
 import Lenis from 'lenis';
+import 'lenis/dist/lenis.css';
 import { Link, useNavigate } from 'react-router';
 import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
@@ -45,7 +46,7 @@ const cards = [
 /** Плоская схема орбиты: кольца, планета и спутник, который идёт по кольцу. Только цвета палитры. */
 function OrbitArt() {
   return (
-    <svg data-cta viewBox="0 0 400 400" role="img" aria-label="Satellite orbit" className="mx-auto w-full max-w-sm">
+    <svg data-reveal viewBox="0 0 400 400" role="img" aria-label="Satellite orbit" className="mx-auto w-full max-w-sm">
       {[170, 125, 80].map((r, i) => <circle key={r} cx="200" cy="200" r={r} fill="none" stroke="var(--color-bg)" strokeOpacity={0.35 - i * 0.07} strokeDasharray={i === 1 ? '4 6' : undefined} />)}
       <circle cx="200" cy="200" r="46" fill="var(--color-bg)" />
       <path d="M170 210c10-12 24-12 32-4s18 6 28-6" fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinecap="round" />
@@ -106,13 +107,9 @@ export default function LandingPage() {
         },
       });
       gsap.to(hero.current, { opacity: 0, y: -70, ease: 'none', scrollTrigger: { trigger: wrap.current, start: 'top top', end: '14% top', scrub: true } });
-      gsap.from('[data-card]', { opacity: 0, y: 36, duration: 0.7, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '[data-cards]', start: 'top 82%' } });
       if (rich) gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
         gsap.to(el, { y: () => parseFloat(el.dataset.parallax ?? '0') * 3, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
       });
-      gsap.from('[data-step]', { opacity: 0, y: 28, duration: 0.7, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-steps]', start: 'top 82%' } });
-      gsap.from('[data-step-num]', { x: -30, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-steps]', start: 'top 82%' } });
-      gsap.from('[data-cta]', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '[data-cta-wrap]', start: 'top 80%' } });
       // Модули листаются прокруткой: пока экран закреплён, активный модуль меняется с прогрессом; после шестого страница идёт дальше
       ScrollTrigger.create({
         trigger: modWrap.current, start: 'top top', end: 'bottom bottom',
@@ -121,10 +118,36 @@ export default function LandingPage() {
           if (modRail.current) modRail.current.style.transform = `scaleY(${self.progress})`;
         },
       });
-      gsap.from('[data-demo]', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-demo-wrap]', start: 'top 78%' } });
     });
     return () => mm.revert();
   }, { scope: root, dependencies: [use3d, rich] });
+
+  // Пересчёт позиций прокрутки, когда страница и шрифты догрузились: иначе закреплённые экраны сдвигаются
+  useEffect(() => {
+    const refresh = () => ScrollTrigger.refresh();
+    void document.fonts?.ready.then(refresh);
+    window.addEventListener('load', refresh);
+    const id = window.setTimeout(refresh, 1500);
+    return () => { window.removeEventListener('load', refresh); window.clearTimeout(id); };
+  }, []);
+
+  // Появление блоков при прокрутке на IntersectionObserver: не зависит от расчёта позиций ScrollTrigger и не оставляет блоки невидимыми
+  useLayoutEffect(() => {
+    const host = root.current;
+    if (!host) return;
+    const els = [...host.querySelectorAll<HTMLElement>('[data-reveal]')];
+    if (reduced() || typeof IntersectionObserver === 'undefined') return;
+    const idx = new Map<Element, number>();
+    els.forEach((el) => { const n = idx.get(el.parentElement!) ?? 0; idx.set(el.parentElement!, n + 1); el.style.setProperty('--d', `${Math.min(n, 5) * 90}ms`); });
+    const io = new IntersectionObserver((entries) => entries.forEach((e) => {
+      // «выше экрана» тоже считается показанным: так не остаётся пустых мест после перехода по якорю или перезагрузки на середине страницы
+      if (e.isIntersecting || e.boundingClientRect.top < 0) { e.target.classList.add('is-in'); io.unobserve(e.target); }
+    }), { rootMargin: '0px 0px -8% 0px' });
+    els.forEach((el) => { el.classList.add('reveal'); io.observe(el); });
+    // Запасной выход: если наблюдатель по какой-то причине не сработал, через 4 секунды всё, что уже выше нижнего края экрана, показываем
+    const t = window.setTimeout(() => els.forEach((el) => { if (el.getBoundingClientRect().top < window.innerHeight) el.classList.add('is-in'); }), 4000);
+    return () => { window.clearTimeout(t); io.disconnect(); els.forEach((el) => el.classList.remove('reveal', 'is-in')); };
+  }, [locale, rich]);
 
   // Плавная прокрутка (Lenis) в связке с ScrollTrigger: без рывков на колесе и трекпаде
   useEffect(() => {
@@ -253,12 +276,12 @@ export default function LandingPage() {
           <div data-parallax="-8" aria-hidden className="pointer-events-none absolute -inset-y-16 inset-x-0"><Starfield max={rich ? 140 : 50} animated={rich} /></div>
           <div data-demo-wrap className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 md:px-10 lg:grid-cols-[1fr_minmax(0,min(52vh,520px))] lg:gap-20">
             <div>
-              <div data-demo><Eyebrow n="01">{t('landing.s1')}</Eyebrow></div>
-              <h2 data-demo className="max-w-[16ch] text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em]">{t('landing.s1Title')}</h2>
-              <p data-demo className="mt-5 max-w-[46ch] text-lg leading-relaxed text-fg-2">{t('landing.s1Text')}</p>
-              <Link data-demo to="/about" className="mt-6 inline-flex items-center gap-2 text-accent underline decoration-accent/40 underline-offset-4 transition-colors duration-150 hover:text-text">{t('landing.s1Link')} <ArrowRight aria-hidden className="size-4" /></Link>
+              <div data-reveal><Eyebrow n="01">{t('landing.s1')}</Eyebrow></div>
+              <h2 data-reveal className="max-w-[16ch] text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em]">{t('landing.s1Title')}</h2>
+              <p data-reveal className="mt-5 max-w-[46ch] text-lg leading-relaxed text-fg-2">{t('landing.s1Text')}</p>
+              <Link data-reveal to="/about" className="mt-6 inline-flex items-center gap-2 text-accent underline decoration-accent/40 underline-offset-4 transition-colors duration-150 hover:text-text">{t('landing.s1Link')} <ArrowRight aria-hidden className="size-4" /></Link>
             </div>
-            <div data-demo className="relative">
+            <div data-reveal className="relative">
               <HudFrame label={t('landing.frameLabel')} meta={t('landing.frameMeta')} className="relative bg-bg shadow-float"><LiveCompare /></HudFrame>
             </div>
           </div>
@@ -274,8 +297,8 @@ export default function LandingPage() {
             </div>
             <ol data-steps className="divide-y divide-white/10">
               {steps.map((st) => (
-                <li data-step key={st.n} className="grid grid-cols-[4.5rem_1fr] items-baseline gap-5 py-7 first:pt-0 last:pb-0 sm:grid-cols-[6rem_1fr]">
-                  <span data-step-num className="text-[clamp(2.6rem,6vw,4rem)] leading-none font-semibold tracking-[-0.04em] text-accent">{st.n}</span>
+                <li data-reveal key={st.n} className="grid grid-cols-[4.5rem_1fr] items-baseline gap-5 py-7 first:pt-0 last:pb-0 sm:grid-cols-[6rem_1fr]">
+                  <span className="text-[clamp(2.6rem,6vw,4rem)] leading-none font-semibold tracking-[-0.04em] text-accent">{st.n}</span>
                   <div>
                     <h3 className="text-lg font-semibold">{t(st.title)}</h3>
                     <p className="mt-2 max-w-[44ch] text-sm leading-relaxed text-fg-2">{t(st.text)}</p>
@@ -297,7 +320,7 @@ export default function LandingPage() {
                   <div role="tablist" aria-orientation="vertical" aria-label={t('landing.s3')} onKeyDown={onTabKeys} className="relative flex gap-2 lg:flex-col">
                     {pinned && <span aria-hidden className="absolute top-0 -left-4 hidden h-full w-px bg-extra/30 lg:block"><span ref={modRail} className="block h-full origin-top scale-y-0 bg-accent" /></span>}
                     {cards.map(({ k }, i) => (
-                      <button key={k} data-card role="tab" tabIndex={mod === i ? 0 : -1} id={`mod-tab-${i}`} aria-selected={mod === i} aria-controls="mod-panel" aria-label={t(k)} onClick={() => goToModule(i)}
+                      <button key={k} data-reveal role="tab" tabIndex={mod === i ? 0 : -1} id={`mod-tab-${i}`} aria-selected={mod === i} aria-controls="mod-panel" aria-label={t(k)} onClick={() => goToModule(i)}
                         className={`flex flex-1 cursor-pointer items-center justify-center gap-4 rounded-lg border p-3 text-left transition-colors duration-200 lg:flex-none lg:justify-start lg:p-4 ${mod === i ? 'border-accent bg-bg' : 'border-transparent hover:border-extra/50 hover:bg-bg/50'}`}>
                         <span className={`text-sm tabular-nums transition-colors ${mod === i ? 'text-accent' : 'text-fg-3'}`}>0{i + 1}</span>
                         <span className={`hidden text-[15px] font-semibold transition-colors lg:inline ${mod === i ? 'text-text' : 'text-fg-2'}`}>{t(k)}</span>
@@ -325,10 +348,10 @@ export default function LandingPage() {
         <section data-cta-wrap className="relative z-10 overflow-hidden bg-extra text-bg py-24 sm:py-32">
           <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
             <div>
-              <div data-cta><Eyebrow n="04" className="text-bg">{t('landing.s4')}</Eyebrow></div>
-              <h2 data-cta className="max-w-[16ch] text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.03em]">{t('landing.s4Title')}</h2>
-              <p data-cta className="mt-5 max-w-[46ch] text-lg font-medium leading-relaxed text-bg">{t('landing.s4Text')}</p>
-              <div data-cta className="mt-8">
+              <div data-reveal><Eyebrow n="04" className="text-bg">{t('landing.s4')}</Eyebrow></div>
+              <h2 data-reveal className="max-w-[16ch] text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.03em]">{t('landing.s4Title')}</h2>
+              <p data-reveal className="mt-5 max-w-[46ch] text-lg font-medium leading-relaxed text-bg">{t('landing.s4Text')}</p>
+              <div data-reveal className="mt-8">
                 <Link to="/workspace?from=2025-06-10&to=2025-08-05&run=1" className="group inline-flex items-center gap-3 rounded-md bg-bg px-8 py-3.5 text-base font-semibold text-text transition-[background-color,transform] duration-150 hover:bg-bg-2 active:scale-[0.97]">
                   {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>

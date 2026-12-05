@@ -47,6 +47,24 @@ function SatelliteModel({ ctl, lite }: { ctl: OrbitCtl; lite: boolean }) {
   ) : <Satellite ctl={ctl} lite={lite} />;
 }
 
+/**
+ * Отрисовка кадров 3D. Свой requestAnimationFrame регистрируется после gsap.ticker, поэтому в каждом кадре порядок такой:
+ * Lenis двигает страницу → ScrollTrigger обновляет камеру → рисуем сцену. Время берём из метки кадра браузера (она одна на всех
+ * и точная). Раньше в advance уходили миллисекунды вместо секунд: часы сцены шли в 1000 раз быстрее, отсюда дрожь спутника и Луны.
+ */
+function FrameDriver({ active }: { active: boolean }) {
+  const advance = useThree((s) => s.advance);
+  useEffect(() => {
+    if (!active) return;
+    let id = 0;
+    // В режиме frameloop="never" R3F ждёт время в СЕКУНДАХ (метка rAF приходит в миллисекундах)
+    const loop = (t: number) => { advance(t / 1000); id = requestAnimationFrame(loop); };
+    id = requestAnimationFrame(loop);
+    return () => cancelAnimationFrame(id);
+  }, [active, advance]);
+  return null;
+}
+
 /** Монтируется только после загрузки Земли (в одной границе Suspense с ней). */
 function Ready({ onReady }: { onReady?: () => void }) {
   useEffect(() => { onReady?.(); }, [onReady]);
@@ -146,9 +164,8 @@ export default function OrbitScene({
   return (
     <div ref={host} className="size-full">
     <Canvas
-      shadows="percentage"
-      dpr={lite ? 1 : [1, 1.5]}
-      frameloop={active ? 'always' : 'never'}
+      dpr={lite ? 1 : [1, 1.25]}
+      frameloop="never"
       camera={{ fov: 40, near: 0.1, far: 220, position: [0, 0.5, 12] }}
       gl={{
         antialias: true,
@@ -169,7 +186,7 @@ export default function OrbitScene({
         position={LIGHT_DIR.clone().multiplyScalar(40)}
         intensity={3.4}
         color="#fff4e4"
-        castShadow={!lite}
+        castShadow={false}
         shadow-mapSize={[1024, 1024]}
         shadow-bias={-0.00015}
         shadow-normalBias={0.008}
@@ -195,6 +212,7 @@ export default function OrbitScene({
           <SatelliteModel ctl={ctl} lite={lite} />
         </ErrorBoundary>
       </Suspense>
+      <FrameDriver active={active} />
       <Rig ctl={ctl} onLowFps={onLowFps} />
     </Canvas>
     </div>

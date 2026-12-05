@@ -2,8 +2,15 @@
  * Цвета для библиотек, которым нужна готовая строка цвета (ECharts, MapLibre, three.js, canvas).
  * Значения читаются из CSS-переменных :root, так что палитра живёт в одном месте (shared/styles/index.css).
  */
-const read = (name: string) =>
-  (typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim()) || 'transparent';
+const cache = new Map<string, string>();
+/** getComputedStyle дорог (пересчёт стилей), а цвета часто читают в цикле отрисовки, поэтому значение запоминаем. */
+const read = (name: string) => {
+  const hit = cache.get(name);
+  if (hit) return hit;
+  const v = typeof document === 'undefined' ? '' : getComputedStyle(document.documentElement).getPropertyValue(name).trim();
+  if (v) cache.set(name, v);
+  return v || 'transparent';
+};
 
 export const P = {
   get text() { return read('--color-text'); },

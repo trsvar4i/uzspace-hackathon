@@ -2,13 +2,13 @@ import { area } from '../core';
 
 export const common = area({
   en: {
-    appTitle: 'UZSPACE: vegetation change monitoring',
-    pageTitle: '{title} · UZSPACE',
+    appTitle: 'Terraxis: vegetation change monitoring',
+    pageTitle: '{title} · Terraxis',
     skipToContent: 'Skip to content',
     loading: 'Loading',
     somethingWrong: 'Something went wrong',
     reload: 'Reload',
-    homeLink: 'UZSPACE, home',
+    homeLink: 'Terraxis, home',
     mainNav: 'Main navigation',
     navWorkspace: 'Workspace',
     navPlots: 'Plots',
@@ -36,13 +36,13 @@ export const common = area({
     errUnauthorized: 'The server asked for authorization',
   },
   ru: {
-    appTitle: 'UZSPACE — мониторинг изменений растительности',
-    pageTitle: '{title} — UZSPACE',
+    appTitle: 'Terraxis — мониторинг изменений растительности',
+    pageTitle: '{title} — Terraxis',
     skipToContent: 'Перейти к содержимому',
     loading: 'Загрузка',
     somethingWrong: 'Что-то пошло не так',
     reload: 'Перезагрузить',
-    homeLink: 'UZSPACE — на главную',
+    homeLink: 'Terraxis — на главную',
     mainNav: 'Основная навигация',
     navWorkspace: 'Рабочий экран',
     navPlots: 'Участки',

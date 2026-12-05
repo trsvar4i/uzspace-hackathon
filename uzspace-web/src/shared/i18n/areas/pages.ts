@@ -3,7 +3,7 @@ import { area } from '../core';
 export const pages = area({
   en: {
     aboutTitle: 'About',
-    aboutLead1: 'UZSPACE helps a specialist compare satellite images of one area from two dates and understand',
+    aboutLead1: 'Terraxis helps a specialist compare satellite images of one area from two dates and understand',
     aboutLead2: 'which plot to check first',
     howRead: 'How to read the result',
     r1a: 'NDVI', r1b: 'is a vegetation index: the higher the value, the denser and healthier the vegetation.',
@@ -64,7 +64,7 @@ export const pages = area({
   },
   ru: {
     aboutTitle: 'О проекте',
-    aboutLead1: 'UZSPACE помогает специалисту сравнить спутниковые снимки одной территории за две даты и понять,',
+    aboutLead1: 'Terraxis помогает специалисту сравнить спутниковые снимки одной территории за две даты и понять,',
     aboutLead2: 'какой участок проверить первым',
     howRead: 'Как читать результат',
     r1a: 'NDVI', r1b: '— индекс растительности: чем выше значение, тем гуще и здоровее растительность.',

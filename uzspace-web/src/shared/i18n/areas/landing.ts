@@ -3,7 +3,7 @@ import { area } from '../core';
 export const landing = area({
   en: {
     h1: 'Satellite vegetation monitoring, plot by plot',
-    lead: 'Compare imagery of an area from two dates. UZSPACE shows where the index dropped, even when the average rose.',
+    lead: 'Compare imagery of an area from two dates. Terraxis shows where the index dropped, even when the average rose.',
     cta: 'Open workspace',
     scrollDown: 'Scroll down',
     beatA: 'The satellite looks at one area',
@@ -29,7 +29,7 @@ export const landing = area({
     s3: 'Modules',
     s3Title: 'From "what changed" to "where to invest"',
     m1: 'Two images, one place', m1Text: 'The before/after slider and blink mode show what changed without manual matching.',
-    m2: 'A plot to check', m2Text: 'The area average hides local problems. UZSPACE marks the plot and names the number it dropped by.',
+    m2: 'A plot to check', m2Text: 'The area average hides local problems. Terraxis marks the plot and names the number it dropped by.',
     m3: 'Each plot has its own norm', m3Text: 'A sparse but healthy pasture for its soil is not flagged as bad, and quiet degradation of a dense plot does not go unnoticed.',
     m4: 'Drought or people', m4Text: 'A conclusion with evidence: weather, neighbors, how sharp the decline is, plot boundary, grazing load. With a confidence level.',
     m5: 'Did the measure work', m5Text: 'Comparison with plots without measures separates the recovery effect from weather: it worked, partly, or not.',
@@ -46,7 +46,7 @@ export const landing = area({
   },
   ru: {
     h1: 'Спутниковый контроль растительности по участкам',
-    lead: 'Сравните снимки территории за две даты. UZSPACE покажет, где индекс упал, даже если в среднем он вырос.',
+    lead: 'Сравните снимки территории за две даты. Terraxis покажет, где индекс упал, даже если в среднем он вырос.',
     cta: 'Открыть рабочий экран',
     scrollDown: 'Прокрутите вниз',
     beatA: 'Спутник смотрит на одну территорию',
@@ -72,7 +72,7 @@ export const landing = area({
     s3: 'Модули',
     s3Title: 'От «где изменилось» до «куда вложить деньги»',
     m1: 'Два снимка на одном месте', m1Text: 'Шторка «До / После» и режим мигания показывают, что изменилось, без ручного сопоставления.',
-    m2: 'Участок для проверки', m2Text: 'Среднее по территории скрывает локальные проблемы. UZSPACE выделяет участок и называет число, на которое он просел.',
+    m2: 'Участок для проверки', m2Text: 'Среднее по территории скрывает локальные проблемы. Terraxis выделяет участок и называет число, на которое он просел.',
     m3: 'Своя норма у каждого участка', m3Text: 'Скудное, но здоровое для своей почвы пастбище не попадает в «плохие», а тихая деградация густого участка не остаётся незамеченной.',
     m4: 'Засуха или человек', m4Text: 'Вывод с доказательствами: погода, соседи, резкость спада, граница участка, нагрузка выпаса. С уровнем уверенности.',
     m5: 'Сработала ли мера', m5Text: 'Сравнение с участками без мер отделяет эффект восстановления от погоды: получилось, частично или нет.',

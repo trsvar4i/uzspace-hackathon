@@ -142,3 +142,7 @@ h1, h2 { text-wrap: balance; }
 html[data-perf='low'] .module-in, html[data-perf='none'] .module-in { animation: none; }
 html[data-perf='none'] .swipe-clip, html[data-perf='none'] .swipe-line { animation: none; clip-path: inset(0 0 0 50%); }
 html[data-perf='none'] .swipe-line { left: 50%; }
+
+/* Появление блоков при прокрутке (класс ставит IntersectionObserver на главной) */
+.reveal { opacity: 0; transform: translateY(24px); transition: opacity 0.7s var(--ease-out), transform 0.7s var(--ease-out); transition-delay: var(--d, 0ms); }
+.reveal.is-in { opacity: 1; transform: none; }
