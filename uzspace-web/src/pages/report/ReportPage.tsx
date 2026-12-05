@@ -6,8 +6,7 @@ import { useAnalysis } from '@/entities/analysis/hooks';
 import { useWorkspace } from '@/features/workspace/store';
 import { downloadAnalysisJson } from '@/features/export-report/download';
 import { fmtDate, fmtDelta, fmtNdvi } from '@/shared/lib/format';
-import { Badge } from '@/shared/ui/Badge';
-import { Button } from '@/shared/ui/Button';
+import { Button, ButtonLink } from '@/shared/ui/Button';
 import { Panel } from '@/shared/ui/Panel';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { Header } from '@/widgets/header/Header';
@@ -25,13 +24,13 @@ export default function ReportPage() {
 
   return (
     <div className="min-h-dvh">
-      <Header demo={a?.isDemo ?? true} />
+      <Header />
       <main id="main" className="mx-auto max-w-3xl space-y-2 p-6 pb-16">
         {!run && (
           <div className="py-10 text-center">
             <h1 className="text-2xl font-medium">{t('pages.reportEmpty')}</h1>
             <p className="mx-auto mt-2 max-w-md text-fg-2">{t('pages.reportEmptyText')}</p>
-            <Link to="/workspace"><Button className="mt-5">{t('common.openWorkspace')}</Button></Link>
+            <ButtonLink to="/workspace" className="mt-5">{t('common.openWorkspace')}</ButtonLink>
           </div>
         )}
         {run && q.isPending && <Skeleton className="h-64" />}
@@ -44,7 +43,6 @@ export default function ReportPage() {
                 <p className="mt-1 text-fg-2">{fmtDate(a.from)} → {fmtDate(a.to)}</p>
               </div>
               <div className="no-print flex items-center gap-2">
-                {a.isDemo && <Badge tone="demo">{t('common.demoData')}</Badge>}
                 <Button variant="outline" size="sm" onClick={() => downloadAnalysisJson(a)}><Download className="size-3.5" />JSON</Button>
                 <Button variant="outline" size="sm" onClick={() => window.print()}><Printer className="size-3.5" />{t('pages.print')}</Button>
               </div>

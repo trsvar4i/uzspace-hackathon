@@ -7,7 +7,6 @@ import { useGSAP } from '@gsap/react';
 import { ArrowRight } from 'lucide-react';
 import { SettingsMenu } from '@/features/quality-switch/SettingsMenu';
 import { hasWebGL } from '@/shared/hooks/useWebGL';
-import { Badge } from '@/shared/ui/Badge';
 import { Logo } from '@/shared/ui/Logo';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { createCtl } from '@/scenes/orbit/ctl';
@@ -154,6 +153,16 @@ export default function LandingPage() {
     window.scrollTo({ top: top + ((i + 0.5) / cards.length) * range, behavior: 'smooth' });
   };
 
+  /** Стрелки переключают модули, как в стандартном шаблоне вкладок. */
+  const onTabKeys = (e: React.KeyboardEvent) => {
+    const next = e.key === 'ArrowDown' || e.key === 'ArrowRight' ? 1 : e.key === 'ArrowUp' || e.key === 'ArrowLeft' ? -1 : 0;
+    if (!next) return;
+    e.preventDefault();
+    const i = (mod + next + cards.length) % cards.length;
+    goToModule(i);
+    document.getElementById(`mod-tab-${i}`)?.focus();
+  };
+
   const start = () => {
     if (busy) return;
     setBusy(true);
@@ -200,7 +209,6 @@ export default function LandingPage() {
           <header data-intro className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 md:px-10">
             <Logo />
             <div className="ml-auto flex items-center gap-4 text-sm text-fg-2">
-              <Badge tone="demo">{t('common.demoData')}</Badge>
               <Link to="/about" className="whitespace-nowrap hover:text-text max-sm:hidden">{t('common.navAbout')}</Link>
               <SettingsMenu />
             </div>
@@ -285,11 +293,11 @@ export default function LandingPage() {
               <div className="mx-auto w-full max-w-6xl px-5 md:px-10">
                 <Eyebrow n="03">{t('landing.s3')}</Eyebrow>
                 <h2 className="max-w-[24ch] text-[clamp(1.7rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-[-0.02em]">{t('landing.s3Title')}</h2>
-                <div data-cards role="tablist" aria-orientation="vertical" className="mt-8 grid gap-5 lg:mt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
-                  <div className="relative flex gap-2 lg:flex-col">
+                <div data-cards className="mt-8 grid gap-5 lg:mt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
+                  <div role="tablist" aria-orientation="vertical" aria-label={t('landing.s3')} onKeyDown={onTabKeys} className="relative flex gap-2 lg:flex-col">
                     {pinned && <span aria-hidden className="absolute top-0 -left-4 hidden h-full w-px bg-extra/30 lg:block"><span ref={modRail} className="block h-full origin-top scale-y-0 bg-accent" /></span>}
                     {cards.map(({ k }, i) => (
-                      <button key={k} data-card role="tab" id={`mod-tab-${i}`} aria-selected={mod === i} aria-controls="mod-panel" aria-label={t(k)} onClick={() => goToModule(i)}
+                      <button key={k} data-card role="tab" tabIndex={mod === i ? 0 : -1} id={`mod-tab-${i}`} aria-selected={mod === i} aria-controls="mod-panel" aria-label={t(k)} onClick={() => goToModule(i)}
                         className={`flex flex-1 cursor-pointer items-center justify-center gap-4 rounded-lg border p-3 text-left transition-colors duration-200 lg:flex-none lg:justify-start lg:p-4 ${mod === i ? 'border-accent bg-bg' : 'border-transparent hover:border-extra/50 hover:bg-bg/50'}`}>
                         <span className={`text-sm tabular-nums transition-colors ${mod === i ? 'text-accent' : 'text-fg-3'}`}>0{i + 1}</span>
                         <span className={`hidden text-[15px] font-semibold transition-colors lg:inline ${mod === i ? 'text-text' : 'text-fg-2'}`}>{t(k)}</span>
@@ -304,7 +312,7 @@ export default function LandingPage() {
                       <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-fg-2">{t(`${cards[mod].k}Text`)}</p>
                     </div>
                     <Link to={cards[mod].to} className="group relative mt-8 inline-flex w-fit items-center gap-2 text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-text">
-                      {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                      {cards[mod].to.startsWith('/plots') ? t('pages.openPlots') : t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
                     </Link>
                   </div>
                 </div>
@@ -319,7 +327,7 @@ export default function LandingPage() {
             <div>
               <div data-cta><Eyebrow n="04" className="text-bg">{t('landing.s4')}</Eyebrow></div>
               <h2 data-cta className="max-w-[16ch] text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.03em]">{t('landing.s4Title')}</h2>
-              <p data-cta className="mt-5 max-w-[46ch] text-lg leading-relaxed text-bg/85">{t('landing.s4Text')}</p>
+              <p data-cta className="mt-5 max-w-[46ch] text-lg font-medium leading-relaxed text-bg">{t('landing.s4Text')}</p>
               <div data-cta className="mt-8">
                 <Link to="/workspace?from=2025-06-10&to=2025-08-05&run=1" className="group inline-flex items-center gap-3 rounded-md bg-bg px-8 py-3.5 text-base font-semibold text-text transition-[background-color,transform] duration-150 hover:bg-bg-2 active:scale-[0.97]">
                   {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />

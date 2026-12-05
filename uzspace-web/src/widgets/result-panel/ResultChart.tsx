@@ -1,13 +1,14 @@
 import { P } from '@/shared/lib/palette';
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts/core';
+import { LegacyGridContainLabel } from 'echarts/features';
 import { BarChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
 import { fmtDelta } from '@/shared/lib/format';
 import { useT } from '@/shared/i18n';
 
-echarts.use([BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
+echarts.use([LegacyGridContainLabel, BarChart, GridComponent, TooltipComponent, CanvasRenderer]);
 
 export interface ChartItem { name: string; value: number }
 const FONT = 'Poppins, Onest Variable, system-ui, sans-serif';

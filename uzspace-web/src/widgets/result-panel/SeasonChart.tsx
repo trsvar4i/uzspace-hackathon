@@ -1,6 +1,7 @@
 import { P } from '@/shared/lib/palette';
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts/core';
+import { LegacyGridContainLabel } from 'echarts/features';
 import { LineChart } from 'echarts/charts';
 import { GridComponent, TooltipComponent, MarkLineComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
@@ -8,7 +9,7 @@ import type { Analysis } from '@/entities/analysis/model';
 import { fmtDateShort, fmtNdvi } from '@/shared/lib/format';
 import { useT } from '@/shared/i18n';
 
-echarts.use([LineChart, GridComponent, TooltipComponent, MarkLineComponent, CanvasRenderer]);
+echarts.use([LegacyGridContainLabel, LineChart, GridComponent, TooltipComponent, MarkLineComponent, CanvasRenderer]);
 const FONT = 'Poppins, Onest Variable, system-ui, sans-serif';
 
 /** Сезон: средний NDVI территории и участка по всем датам набора. Выбранные даты отмечены линиями. */

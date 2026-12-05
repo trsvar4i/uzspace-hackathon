@@ -1,7 +1,6 @@
 import { useT } from '@/shared/i18n';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
-import { Link } from 'react-router';
-import { Button } from '@/shared/ui/Button';
+import { ButtonLink } from '@/shared/ui/Button';
 import { Header } from '@/widgets/header/Header';
 
 export default function NotFoundPage() {
@@ -12,7 +11,7 @@ export default function NotFoundPage() {
       <main id="main" className="mx-auto max-w-md p-16 text-center">
         <h1 className="text-4xl font-medium">{t('common.notFoundTitle')}</h1>
         <p className="mt-2 text-fg-2">{t('common.notFoundText')}</p>
-        <Link to="/workspace"><Button className="mt-6">{t('common.openWorkspace')}</Button></Link>
+        <ButtonLink to="/workspace" className="mt-6">{t('common.openWorkspace')}</ButtonLink>
       </main>
     </div>
   );

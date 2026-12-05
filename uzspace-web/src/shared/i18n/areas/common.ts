@@ -32,6 +32,8 @@ export const common = area({
     errNetwork: 'No connection to the data source',
     errHttp: 'The data source returned error {status}',
     errFormat: 'The data arrived in an unexpected format',
+    errNoScenes: 'Not enough imagery for this area yet: at least two dates are needed',
+    errUnauthorized: 'The server asked for authorization',
   },
   ru: {
     appTitle: 'UZSPACE — мониторинг изменений растительности',
@@ -64,5 +66,7 @@ export const common = area({
     errNetwork: 'Нет соединения с источником данных',
     errHttp: 'Источник данных вернул ошибку {status}',
     errFormat: 'Данные пришли в неожиданном формате',
+    errNoScenes: 'Для этой территории пока мало снимков: нужны минимум две даты',
+    errUnauthorized: 'Сервер запросил авторизацию',
   },
 });

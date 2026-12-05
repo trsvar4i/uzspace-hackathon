@@ -6,7 +6,7 @@ test('основной сценарий: даты → сравнение → с�
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/workspace');
-  await expect(page.getByText('Demo data').first()).toBeVisible();
+  await expect(page.getByText('Demo area of interest').first()).toBeVisible();
   await expect(page.getByRole('button', { name: 'Show changes' })).toBeEnabled();
   if (shots) await page.screenshot({ path: `${shots}/1-start.png` });
 

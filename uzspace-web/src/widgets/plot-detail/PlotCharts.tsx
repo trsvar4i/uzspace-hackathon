@@ -1,6 +1,7 @@
 import { P } from '@/shared/lib/palette';
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts/core';
+import { LegacyGridContainLabel } from 'echarts/features';
 import { BarChart, LineChart } from 'echarts/charts';
 import { GridComponent, MarkAreaComponent, MarkLineComponent, TooltipComponent } from 'echarts/components';
 import { CanvasRenderer } from 'echarts/renderers';
@@ -10,7 +11,7 @@ import { fmtNdvi } from '@/shared/lib/format';
 import { fmtDM } from './labels';
 import { useT } from '@/shared/i18n';
 
-echarts.use([LineChart, BarChart, GridComponent, TooltipComponent, MarkLineComponent, MarkAreaComponent, CanvasRenderer]);
+echarts.use([LegacyGridContainLabel, LineChart, BarChart, GridComponent, TooltipComponent, MarkLineComponent, MarkAreaComponent, CanvasRenderer]);
 const FONT = 'Poppins, Onest Variable, system-ui, sans-serif';
 const tip = { backgroundColor: P.text, borderWidth: 0, textStyle: { color: P.bg, fontSize: 12, fontFamily: FONT } };
 const axis = { color: P.muted, fontSize: 11 };

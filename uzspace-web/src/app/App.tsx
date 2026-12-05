@@ -6,10 +6,15 @@ const Router = import.meta.env.VITE_STANDALONE ? HashRouter : BrowserRouter;
 import { Loader2 } from 'lucide-react';
 import { Providers } from './providers';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
+import { env } from '@/shared/config/env';
 
 const Landing = lazy(() => import('@/pages/landing/LandingPage'));
 const Workspace = lazy(() => import('@/pages/workspace/WorkspacePage'));
-const Plots = lazy(() => import('@/pages/plots/PlotsPage'));
+const Monitoring = lazy(() => import('@/pages/monitoring/MonitoringPage'));
+const DemoPlots = lazy(() => import('@/pages/plots/PlotsPage'));
+const LivePlots = lazy(() => import('@/pages/plots/LivePlots'));
+/** Участки: с настоящим бэкендом — его /plots, иначе богатый демо-набор. */
+const Plots = () => (env.live ? <LivePlots /> : <DemoPlots />);
 const Report = lazy(() => import('@/pages/report/ReportPage'));
 const About = lazy(() => import('@/pages/about/AboutPage'));
 const NotFound = lazy(() => import('@/pages/NotFoundPage'));
@@ -21,6 +26,7 @@ function AppRoutes() {
     <Routes>
       <Route path="/" element={<Landing />} />
       <Route path="/workspace" element={<Workspace />} />
+      <Route path="/monitoring" element={<Monitoring />} />
       <Route path="/plots" element={<Plots />} />
       <Route path="/report" element={<Report />} />
       <Route path="/about" element={<About />} />

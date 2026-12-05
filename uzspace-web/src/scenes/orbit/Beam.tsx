@@ -60,7 +60,7 @@ export function Beam({ ctl }: { ctl: OrbitCtl }) {
       </mesh>
       <mesh ref={core} frustumCulled={false}>
         <cylinderGeometry args={[0.006, 0.014, 1, 6, 1, true]} />
-        <meshBasicMaterial color="var(--color-alert)" transparent opacity={0.7} depthWrite={false} blending={THREE.NormalBlending} toneMapped={false} />
+        <meshBasicMaterial color={P.alert} transparent opacity={0.7} depthWrite={false} blending={THREE.NormalBlending} toneMapped={false} />
       </mesh>
     </>
   );

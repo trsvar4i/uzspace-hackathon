@@ -44,7 +44,7 @@ describe('UzSpace API client', () => {
 
   it('passes the is_read filter and handles 204', async () => {
     reply(200, []);
-    await fetchAlerts(false);
+    await fetchAlerts({ isRead: false });
     expect((fetch as ReturnType<typeof vi.fn>).mock.calls[0][0]).toBe('/api/alerts?is_read=false');
     reply(204);
     await expect(markAlertRead(5)).resolves.toBeUndefined();

@@ -12,7 +12,7 @@ export default defineConfig({
   server: { warmup: { clientFiles: ['./src/main.tsx', './src/pages/landing/LandingPage.tsx', './src/scenes/orbit/OrbitScene.tsx', './src/pages/workspace/WorkspacePage.tsx'] }, proxy: { '/api': { target: backend, changeOrigin: true }, '/layers': { target: backend, changeOrigin: true } } },
   preview: { proxy: { '/api': { target: backend, changeOrigin: true }, '/layers': { target: backend, changeOrigin: true } } },
   // Тяжёлые библиотеки подгружаются лениво; без предсборки dev-сервер находит их по ходу и перезагружает страницу.
-  optimizeDeps: { include: ['three', '@react-three/fiber', 'maplibre-gl', 'echarts/core', 'echarts/charts', 'echarts/components', 'echarts/renderers', 'gsap', 'gsap/ScrollTrigger', '@gsap/react', 'motion', 'lenis', 'three/examples/jsm/loaders/GLTFLoader.js', 'three/examples/jsm/controls/OrbitControls.js', 'three/examples/jsm/libs/meshopt_decoder.module.js'] },
+  optimizeDeps: { include: ['three', '@react-three/fiber', 'maplibre-gl', 'echarts/core', 'echarts/charts', 'echarts/components', 'echarts/features', 'echarts/renderers', 'gsap', 'gsap/ScrollTrigger', '@gsap/react', 'motion', 'lenis', 'three/examples/jsm/loaders/GLTFLoader.js', 'three/examples/jsm/controls/OrbitControls.js', 'three/examples/jsm/libs/meshopt_decoder.module.js'] },
   build: { chunkSizeWarningLimit: 900 },
   test: {
     environment: 'jsdom',

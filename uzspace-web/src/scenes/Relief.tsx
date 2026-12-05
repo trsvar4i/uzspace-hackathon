@@ -7,6 +7,7 @@ import { Play, Crosshair } from 'lucide-react';
 import type { BBox } from '@/entities/territory/model';
 import { Button } from '@/shared/ui/Button';
 import { useT } from '@/shared/i18n';
+import { env } from '@/shared/config/env';
 import { currentTier } from '@/shared/lib/device';
 
 const G = currentTier() === 'high' ? 200 : 120; // ячеек по стороне (на слабых устройствах реже)
@@ -25,7 +26,11 @@ async function loadNdvi(url: string): Promise<{ data: Float32Array; size: number
   ctx.drawImage(img, 0, 0);
   const px = ctx.getImageData(0, 0, img.width, img.height).data;
   const data = new Float32Array(img.width * img.height);
-  for (let i = 0; i < data.length; i++) data[i] = px[i * 4] / 255 - 0.1;
+  // Демо-карта: (ndvi + 0.1) * 255. Карта бэкенда: round((ndvi + 1) / 2 * 254), 255 — нет данных.
+  for (let i = 0; i < data.length; i++) {
+    const v = px[i * 4];
+    data[i] = env.live ? (v === 255 ? -0.1 : (v / 254) * 2 - 1) : v / 255 - 0.1;
+  }
   return { data, size: img.width };
 }
 

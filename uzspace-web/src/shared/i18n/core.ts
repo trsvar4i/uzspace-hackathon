@@ -58,6 +58,8 @@ export function translatePlural(locale: Locale, key: string, n: number, params?:
 /** Для кода вне React (аналитика, подписи на canvas): читает текущий язык в момент вызова. */
 export const t = (key: string, params?: Params) => translate(useLocale.getState().locale, key, params);
 export const tn = (key: string, n: number, params?: Params) => translatePlural(useLocale.getState().locale, key, n, params);
+/** Есть ли такой ключ в каталоге (например, для кодов ошибок сервера). */
+export const hasKey = (key: string) => lookup(useLocale.getState().locale, key) !== undefined;
 export const intlLocale = () => (useLocale.getState().locale === 'ru' ? 'ru-RU' : 'en-US');
 
 /** В компонентах: подписка на смену языка. */

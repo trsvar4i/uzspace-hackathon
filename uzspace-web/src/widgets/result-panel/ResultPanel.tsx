@@ -6,7 +6,7 @@ import type { Analysis } from '@/entities/analysis/model';
 import { ApiError } from '@/shared/api/http';
 import { useCountUp } from '@/shared/hooks/useCountUp';
 import { fmtDate, fmtDateShort, fmtDelta, fmtNdvi } from '@/shared/lib/format';
-import { Button } from '@/shared/ui/Button';
+import { Button, ButtonLink } from '@/shared/ui/Button';
 import { Panel } from '@/shared/ui/Panel';
 import { Skeleton } from '@/shared/ui/Skeleton';
 import { downloadAnalysisJson } from '@/features/export-report/download';
@@ -98,8 +98,8 @@ export function ResultPanel({ hasRun, query, onFocusZone, onPickPair, onOpenFall
             <h2 className="text-[13px] font-medium text-fg-2">{t('workspace.checkFirst', { zone: zone.label })}</h2>
             <div className="mt-1 flex items-baseline gap-3"><span className="text-4xl font-medium text-alert">{fmtDelta(zone.delta)}</span><span className="text-xs text-fg-2">{t('workspace.ndviChangeOnPlot')}</span></div>
             <Button className="mt-3 w-full" onClick={onFocusZone}><Crosshair className="size-4" />{t('workspace.showOnMap')}</Button>
-            {/* В демонстрационных данных зона zone-N совпадает с участком plot-N */}
-            <Link to={`/plots?plot=${zone.id.replace('zone', 'plot')}&tab=cause`} className="mt-2 block text-sm text-fg-2 underline decoration-line-2 underline-offset-4 transition-colors duration-150 hover:text-fg-1">{t('workspace.whyDropped')}</Link>
+            {/* В демонстрационных данных зона zone-N совпадает с участком plot-N; у бэкенда такого соответствия нет */}
+            {a.isDemo && <Link to={`/plots?plot=${zone.id.replace('zone', 'plot')}&tab=cause`} className="mt-2 block text-sm text-fg-2 underline decoration-line-2 underline-offset-4 transition-colors duration-150 hover:text-fg-1">{t('workspace.whyDropped')}</Link>}
           </>
         ) : (
           <><h2 className="text-[13px] font-medium text-fg-2">{t('workspace.zonesTitle')}</h2><p className="mt-1 text-sm text-fg-2">{t('workspace.noZones')}</p></>
@@ -118,7 +118,7 @@ export function ResultPanel({ hasRun, query, onFocusZone, onPickPair, onOpenFall
 
       <div className="no-print mt-2 flex gap-2">
         <Button variant="outline" size="sm" className="flex-1" onClick={() => downloadAnalysisJson(a)}><Download className="size-3.5" />{t('workspace.downloadJson')}</Button>
-        <Link to="/report" className="flex-1"><Button variant="outline" size="sm" className="w-full"><FileText className="size-3.5" />{t('workspace.openReport')}</Button></Link>
+        <ButtonLink to="/report" variant="outline" size="sm" className="flex-1"><FileText className="size-3.5" />{t('workspace.openReport')}</ButtonLink>
       </div>
     </div>
   );

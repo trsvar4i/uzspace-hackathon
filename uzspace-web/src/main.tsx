@@ -3,7 +3,7 @@ import { createRoot } from 'react-dom/client';
 import 'maplibre-gl/dist/maplibre-gl.css';
 import '@/shared/styles/index.css';
 import { App } from '@/app/App';
-import { env } from '@/shared/config/env';
+import { resolveApiMode } from '@/shared/api/mode';
 import { readStoredLocale } from '@/shared/i18n';
 import { applyPerfAttribute } from '@/shared/lib/device';
 
@@ -16,19 +16,22 @@ async function boot() {
   if (import.meta.env.VITE_STANDALONE) {
     const { installStandaloneApi } = await import('@/mocks/standalone');
     installStandaloneApi();
-  } else if (env.apiMode === 'mock') {
-    if (import.meta.env.DEV) {
-      // В разработке запросы перехватывает MSW (видны в Network).
+  } else {
+    // Источник данных: бэкенд, если он отвечает (режим auto) или задан явно; иначе демо-данные.
+    await resolveApiMode();
+    if (import.meta.env.DEV && import.meta.env.VITE_MSW === '1') {
+      // Для отладки сети: MSW с service worker (видны во вкладке Network). Запуск ждёт регистрации воркера.
       const { worker } = await import('@/mocks/browser');
       try {
         await worker.start({ onUnhandledFrame: 'bypass', quiet: true, serviceWorker: { url: `${import.meta.env.BASE_URL}mockServiceWorker.js` } });
       } catch {
-        // Service worker не поднялся (сеть, кэш): не оставляем белый экран, мок работает внутри страницы.
         const { installInPageApi } = await import('@/mocks/inpage');
         installInPageApi();
       }
     } else {
-      // В production мок работает внутри страницы: без регистрации service worker первый заход быстрее на ~2 с.
+      // Мок живёт внутри страницы и отвечает только на /api/v1/*: участки и демо-режим, запросы к бэкенду (/api/*) идут в сеть.
+      // Воркер, оставшийся от прежних запусков, снимаем: он только тратит время на проверку обновления.
+      void navigator.serviceWorker?.getRegistrations().then((rs) => rs.forEach((r) => void r.unregister())).catch(() => {});
       const { installInPageApi } = await import('@/mocks/inpage');
       installInPageApi();
     }

@@ -32,6 +32,21 @@ const LABEL_IDS: BeaconId[] = ['tashkent'];
 // Подписи разнесены, чтобы не накладывались: справа, слева и справа-выше
 const LABEL_SHIFT: Record<BeaconId, string> = { tashkent: 'translate(14px, -70%)' };
 
+/** Есть ли файл модели. Проверяем один раз; SPA-сервер на отсутствующий файл отдаёт HTML, его не принимаем за модель. */
+let modelCheck: Promise<boolean> | undefined;
+const hasModel = () =>
+  (modelCheck ??= fetch(LOCAL_MODEL_URL, { method: 'HEAD' })
+    .then((r) => r.ok && !(r.headers.get('content-type') ?? '').includes('text/html'))
+    .catch(() => false));
+
+function SatelliteModel({ ctl, lite }: { ctl: OrbitCtl; lite: boolean }) {
+  const [ok, setOk] = useState(false);
+  useEffect(() => { let on = true; void hasModel().then((v) => on && setOk(v)); return () => { on = false; }; }, []);
+  return ok ? (
+    <Suspense fallback={<Satellite ctl={ctl} lite={lite} />}><TripoSatellite ctl={ctl} url={LOCAL_MODEL_URL} /></Suspense>
+  ) : <Satellite ctl={ctl} lite={lite} />;
+}
+
 /** Монтируется только после загрузки Земли (в одной границе Suspense с ней). */
 function Ready({ onReady }: { onReady?: () => void }) {
   useEffect(() => { onReady?.(); }, [onReady]);
@@ -177,9 +192,7 @@ export default function OrbitScene({
       <Suspense fallback={null}>
         {/* Локальный GLB (public/models/satellite.glb), иначе процедурная модель. */}
         <ErrorBoundary fallback={() => <Satellite ctl={ctl} lite={lite} />}>
-          <Suspense fallback={<Satellite ctl={ctl} lite={lite} />}>
-            <TripoSatellite ctl={ctl} url={LOCAL_MODEL_URL} />
-          </Suspense>
+          <SatelliteModel ctl={ctl} lite={lite} />
         </ErrorBoundary>
       </Suspense>
       <Rig ctl={ctl} onLowFps={onLowFps} />

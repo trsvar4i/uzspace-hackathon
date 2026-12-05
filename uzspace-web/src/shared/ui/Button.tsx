@@ -1,4 +1,5 @@
 import { forwardRef, type ButtonHTMLAttributes } from 'react';
+import { Link, type LinkProps } from 'react-router';
 import { Loader2 } from 'lucide-react';
 import { cn } from '@/shared/lib/cn';
 
@@ -16,6 +17,13 @@ const variants: Record<Variant, string> = {
   danger: 'bg-alert text-bg font-medium hover:bg-alert/85',
 };
 const sizes = { sm: 'h-8 px-3 text-[13px]', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6 text-[15px]' };
+
+const base = 'inline-flex cursor-pointer items-center justify-center gap-2 rounded-lg transition-[background-color,border-color,transform] duration-150 ease-out active:scale-[0.97]';
+
+/** Ссылка с видом кнопки: один интерактивный элемент вместо вложенных <a><button>. */
+export function ButtonLink({ variant = 'solid', size = 'md', className, ...rest }: LinkProps & { variant?: Variant; size?: 'sm' | 'md' | 'lg' }) {
+  return <Link className={cn(base, variants[variant], sizes[size], className)} {...rest} />;
+}
 
 export const Button = forwardRef<HTMLButtonElement, Props>(function Button(
   { variant = 'solid', size = 'md', loading, disabled, className, children, ...rest },
