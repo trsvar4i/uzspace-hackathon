@@ -41,6 +41,24 @@ const cards = [
   { Icon: PriorityIcon, to: '/plots', k: 'landing.m6' },
 ];
 
+/** Плоская схема орбиты: кольца, планета и спутник, который идёт по кольцу. Только цвета палитры. */
+function OrbitArt() {
+  return (
+    <svg data-cta viewBox="0 0 400 400" role="img" aria-label="Satellite orbit" className="mx-auto w-full max-w-sm">
+      {[170, 125, 80].map((r, i) => <circle key={r} cx="200" cy="200" r={r} fill="none" stroke="var(--color-bg)" strokeOpacity={0.35 - i * 0.07} strokeDasharray={i === 1 ? '4 6' : undefined} />)}
+      <circle cx="200" cy="200" r="46" fill="var(--color-bg)" />
+      <path d="M170 210c10-12 24-12 32-4s18 6 28-6" fill="none" stroke="var(--color-accent)" strokeWidth="3" strokeLinecap="round" />
+      <g className="orbit-spin" style={{ transformOrigin: '200px 200px' }}>
+        <circle cx="370" cy="200" r="9" fill="var(--color-bg)" />
+        <rect x="352" y="196" width="14" height="8" fill="var(--color-bg)" /><rect x="374" y="196" width="14" height="8" fill="var(--color-bg)" />
+      </g>
+      <g className="orbit-spin-rev" style={{ transformOrigin: '200px 200px' }}>
+        <circle cx="200" cy="75" r="6" fill="var(--color-accent)" stroke="var(--color-bg)" strokeWidth="2" />
+      </g>
+    </svg>
+  );
+}
+
 export default function LandingPage() {
   usePageTitle();
   const { t, locale } = useT();
@@ -49,8 +67,13 @@ export default function LandingPage() {
   const wrap = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
+  const beatA = useRef<HTMLDivElement>(null);
+  const beatB = useRef<HTMLDivElement>(null);
   const ctl = useMemo(createCtl, []);
   const [busy, setBusy] = useState(false);
+  const [mod, setMod] = useState(0);
+  const [paused, setPaused] = useState(false);
+  const ModIcon = cards[mod].Icon;
   const [sceneReady, setSceneReady] = useState(false);
   const use3d = hasWebGL();
 
@@ -61,8 +84,20 @@ export default function LandingPage() {
       // Единый вход: заголовок, текст, секторы и кнопка появляются друг за другом
       gsap.from('[data-intro]', { opacity: 0, y: 22, duration: 0.8, ease: 'power3.out', stagger: 0.09, delay: 0.15 });
       // Прокрутка первого экрана ведёт камеру к карте и убирает текст
-      ScrollTrigger.create({ trigger: wrap.current, start: 'top top', end: 'bottom bottom', scrub: 0.7, onUpdate: (self) => { ctl.scroll = self.progress; } });
-      gsap.to(hero.current, { opacity: 0, y: -70, ease: 'none', scrollTrigger: { trigger: wrap.current, start: 'top top', end: '32% top', scrub: true } });
+      // Скроллджекинг: экран закреплён, прокрутка ведёт сюжет — наклон к карте, затем приближение к цели, подписи по ходу
+      const clamp = (v: number) => Math.min(1, Math.max(0, v));
+      const beat = (p: number, from: number, to: number) => Math.min(clamp((p - from) / 0.06), clamp((to - p) / 0.06));
+      ScrollTrigger.create({
+        trigger: wrap.current, start: 'top top', end: 'bottom bottom', scrub: true,
+        onUpdate: (self) => {
+          const p = self.progress;
+          ctl.scroll = clamp(p / 0.3);
+          ctl.dive = clamp((p - 0.4) / 0.4) * 0.8;
+          if (beatA.current) { const o = beat(p, 0.14, 0.42); beatA.current.style.opacity = String(o); beatA.current.style.transform = `translateY(${(1 - o) * 14}px)`; }
+          if (beatB.current) { const o = beat(p, 0.52, 0.9); beatB.current.style.opacity = String(o); beatB.current.style.transform = `translateY(${(1 - o) * 14}px)`; }
+        },
+      });
+      gsap.to(hero.current, { opacity: 0, y: -70, ease: 'none', scrollTrigger: { trigger: wrap.current, start: 'top top', end: '14% top', scrub: true } });
       gsap.from('[data-card]', { opacity: 0, y: 36, duration: 0.7, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '[data-cards]', start: 'top 82%' } });
       gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
         gsap.to(el, { y: () => parseFloat(el.dataset.parallax ?? '0') * 3, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
@@ -92,6 +127,13 @@ export default function LandingPage() {
     return () => { window.cancelIdleCallback?.(id as number); };
   }, [sceneReady, use3d]);
 
+  // Модули листаются сами каждые 6 секунд, пока пользователь не взял управление
+  useEffect(() => {
+    if (paused || reduced()) return;
+    const id = window.setTimeout(() => setMod((m) => (m + 1) % cards.length), 6000);
+    return () => window.clearTimeout(id);
+  }, [mod, paused]);
+
   const start = () => {
     if (busy) return;
     setBusy(true);
@@ -113,7 +155,7 @@ export default function LandingPage() {
 
   return (
     <div ref={root} className="bg-bg text-text">
-      <div ref={wrap} className="relative h-[185vh]">
+      <div ref={wrap} className="relative h-[340vh]">
         <div className="sticky top-0 h-dvh overflow-hidden">
           {/* Сцена */}
           <div className="absolute inset-0">
@@ -155,11 +197,16 @@ export default function LandingPage() {
                   {t('landing.cta')}
                   <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </button>
-                <span aria-live="polite" className="text-xs text-fg-3">{use3d ? t('landing.hintDrag') : t('landing.hintStatic')}</span>
               </div>
             </div>
           </main>
 
+          {[[beatA, 'landing.beatA'], [beatB, 'landing.beatB']].map(([r, k]) => (
+            <div key={k as string} ref={r as React.RefObject<HTMLDivElement>} aria-hidden className="pointer-events-none absolute bottom-[14%] left-0 z-10 max-w-md rounded-lg bg-bg/85 p-5 opacity-0 max-lg:left-5 lg:ml-10 lg:left-[max(0px,calc((100vw-80rem)/2))]">
+              <h2 className="text-2xl font-semibold tracking-[-0.02em] sm:text-3xl">{t(k as string)}</h2>
+              <p className="mt-2 text-fg-2">{t(`${k}Text`)}</p>
+            </div>
+          ))}
           <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-5 z-10 text-center text-xs text-fg-3">{t('landing.scrollDown')}</div>
           {use3d && (
             <div aria-hidden className={`pointer-events-none absolute inset-0 z-0 overflow-hidden bg-bg transition-opacity duration-700 ${sceneReady ? 'opacity-0' : 'opacity-100'}`}>
@@ -216,31 +263,46 @@ export default function LandingPage() {
           <div className="mx-auto max-w-6xl px-5 md:px-10">
             <Eyebrow n="03">{t('landing.s3')}</Eyebrow>
             <h2 className="max-w-[24ch] text-[clamp(1.7rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-[-0.02em]">{t('landing.s3Title')}</h2>
-            <div data-cards className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-              {cards.map(({ Icon, to, k }, i) => (
-                <Link data-card key={k} to={to} className="group flex min-h-56 flex-col justify-between rounded-lg border border-extra/40 bg-bg p-6 transition-[border-color,transform] duration-200 hover:-translate-y-1 hover:border-accent">
-                  <div className="flex items-start justify-between"><Icon /><span aria-hidden className="text-[11px] tracking-[0.2em] text-fg-3">0{i + 1}</span></div>
-                  <div className="mt-8">
-                    <h3 className="flex items-center gap-2 text-base font-semibold">{t(k)}<ArrowRight aria-hidden className="size-4 -translate-x-1 text-accent opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100" /></h3>
-                    <p className="mt-2 text-sm leading-relaxed text-fg-2">{t(`${k}Text`)}</p>
-                  </div>
+            <div data-cards role="tablist" aria-orientation="vertical" className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
+              <div className="flex flex-col gap-2">
+                {cards.map(({ k }, i) => (
+                  <button key={k} data-card role="tab" id={`mod-tab-${i}`} aria-selected={mod === i} aria-controls="mod-panel" onClick={() => { setMod(i); setPaused(true); }}
+                    className={`group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-lg border p-4 text-left transition-colors duration-200 ${mod === i ? 'border-accent bg-bg' : 'border-transparent hover:border-extra/50 hover:bg-bg/50'}`}>
+                    <span className={`text-sm tabular-nums transition-colors ${mod === i ? 'text-accent' : 'text-fg-3'}`}>0{i + 1}</span>
+                    <span className={`text-[15px] font-semibold transition-colors ${mod === i ? 'text-text' : 'text-fg-2'}`}>{t(k)}</span>
+                    {mod === i && !paused && <span aria-hidden key={`bar${mod}`} className="mod-progress absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent" />}
+                  </button>
+                ))}
+              </div>
+              <div id="mod-panel" role="tabpanel" aria-labelledby={`mod-tab-${mod}`} className="relative flex min-h-80 flex-col justify-between overflow-hidden rounded-lg border border-extra/40 bg-bg p-6 sm:p-8">
+                <span aria-hidden className="absolute -top-6 right-4 text-[9rem] leading-none font-semibold tracking-[-0.06em] text-extra/15 select-none">0{mod + 1}</span>
+                <div key={mod} className="module-in relative">
+                  <div className="origin-top-left scale-[1.9] pb-14"><ModIcon /></div>
+                  <h3 className="mt-6 text-2xl font-semibold tracking-[-0.02em]">{t(cards[mod].k)}</h3>
+                  <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-fg-2">{t(`${cards[mod].k}Text`)}</p>
+                </div>
+                <Link to={cards[mod].to} className="group relative mt-8 inline-flex w-fit items-center gap-2 text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-text">
+                  {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </Link>
-              ))}
+              </div>
             </div>
           </div>
         </section>
 
         {/* Финальный призыв: бирюзовая полоса */}
         <section data-cta-wrap className="relative z-10 overflow-hidden bg-extra text-bg py-24 sm:py-32">
-          <div className="relative z-10 mx-auto max-w-3xl px-5 text-center">
-            <div data-cta className="flex justify-center"><Eyebrow n="04" className="text-bg">{t('landing.s4')}</Eyebrow></div>
-            <h2 data-cta className="text-[clamp(1.9rem,4.4vw,3.2rem)] leading-[1.08] font-semibold tracking-[-0.03em]">{t('landing.s4Title')}</h2>
-            <p data-cta className="mx-auto mt-5 max-w-[48ch] text-lg leading-relaxed text-bg/85">{t('landing.s4Text')}</p>
-            <div data-cta className="mt-8">
-              <Link to="/workspace?from=2025-06-10&to=2025-08-05&run=1" className="group inline-flex items-center gap-3 rounded-md bg-bg px-8 py-3.5 text-base font-semibold text-text transition-[background-color,transform] duration-150 hover:bg-bg-2 active:scale-[0.97]">
-                {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
-              </Link>
+          <div className="mx-auto grid max-w-6xl items-center gap-14 px-5 md:px-10 lg:grid-cols-[minmax(0,1fr)_minmax(0,26rem)]">
+            <div>
+              <div data-cta><Eyebrow n="04" className="text-bg">{t('landing.s4')}</Eyebrow></div>
+              <h2 data-cta className="max-w-[16ch] text-[clamp(2rem,4.6vw,3.4rem)] leading-[1.06] font-semibold tracking-[-0.03em]">{t('landing.s4Title')}</h2>
+              <p data-cta className="mt-5 max-w-[46ch] text-lg leading-relaxed text-bg/85">{t('landing.s4Text')}</p>
+              <div data-cta className="mt-8">
+                <Link to="/workspace?from=2025-06-10&to=2025-08-05&run=1" className="group inline-flex items-center gap-3 rounded-md bg-bg px-8 py-3.5 text-base font-semibold text-text transition-[background-color,transform] duration-150 hover:bg-bg-2 active:scale-[0.97]">
+                  {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                </Link>
+              </div>
             </div>
+            <OrbitArt />
           </div>
         </section>
 
