@@ -6,26 +6,26 @@ test('основной сценарий: даты → сравнение → с�
   const errors: string[] = [];
   page.on('pageerror', (e) => errors.push(e.message));
   await page.goto('/workspace');
-  await expect(page.getByText('Демонстрационные данные').first()).toBeVisible();
-  await expect(page.getByRole('button', { name: 'Показать изменения' })).toBeEnabled();
+  await expect(page.getByText('Demo data').first()).toBeVisible();
+  await expect(page.getByRole('button', { name: 'Show changes' })).toBeEnabled();
   if (shots) await page.screenshot({ path: `${shots}/1-start.png` });
 
-  await page.getByRole('button', { name: 'Показать изменения' }).click();
-  await expect(page.getByRole('status')).toContainText('Загружаем результат');
-  await expect(page.getByText('Вывод', { exact: true })).toBeVisible();
-  await expect(page.getByText('вырос с 0,52 до 0,60 (+0,08)')).toBeVisible();
-  await expect(page.getByText('снизился на 0,15')).toBeVisible();
+  await page.getByRole('button', { name: 'Show changes' }).click();
+  await expect(page.getByRole('status')).toContainText('Loading the result');
+  await expect(page.getByText('Conclusion', { exact: true })).toBeVisible();
+  await expect(page.getByText('rose from 0.52 to 0.60 (+0.08)')).toBeVisible();
+  await expect(page.getByText('fell by 0.15')).toBeVisible();
   await page.waitForTimeout(1500);
   if (shots) await page.screenshot({ path: `${shots}/2-result.png` });
 
-  const slider = page.getByRole('slider', { name: /Шторка/ });
+  const slider = page.getByRole('slider', { name: /slider/i });
   await slider.focus();
   await slider.press('ArrowLeft');
   await expect(slider).toHaveAttribute('aria-valuenow', '47');
 
-  await page.getByRole('switch', { name: 'Слой изменений' }).click();
-  await page.getByRole('button', { name: 'Показать участок на карте' }).click();
-  await expect(page.getByText('Участок 1: NDVI на участке')).toBeVisible();
+  await page.getByRole('switch', { name: 'Change layer' }).click();
+  await page.getByRole('button', { name: 'Show the plot on the map' }).click();
+  await expect(page.getByText('Plot 1: NDVI on the plot')).toBeVisible();
   await expect(page.getByText('0,34', { exact: true })).toBeVisible({ timeout: 6000 });
   await page.waitForTimeout(800);
   if (shots) await page.screenshot({ path: `${shots}/3-zone.png` });
@@ -34,9 +34,9 @@ test('основной сценарий: даты → сравнение → с�
 
 test('режим мигания: кадры «До» и «После» сменяют друг друга', async ({ page }) => {
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Показать изменения' }).click();
-  await page.getByText('Вывод', { exact: true }).waitFor();
-  await page.getByRole('button', { name: 'Мигание' }).click();
+  await page.getByRole('button', { name: 'Show changes' }).click();
+  await page.getByText('Conclusion', { exact: true }).waitFor();
+  await page.getByRole('button', { name: 'Blink' }).click();
   const seen = new Set<string>();
   for (let i = 0; i < 6; i++) { seen.add((await page.locator('span.bg-ink.px-3').innerText()).slice(0, 5)); await page.waitForTimeout(450); }
   expect(seen.size).toBe(2);
@@ -44,27 +44,27 @@ test('режим мигания: кадры «До» и «После» смен�
 
 test('пара дат без зон: сообщение вместо карточки участка', async ({ page }) => {
   await page.goto('/workspace');
-  await page.getByLabel('Дата «После»').selectOption('2025-07-12');
-  await page.getByRole('button', { name: 'Показать изменения' }).click();
-  await expect(page.getByText('не выделил зон для проверки')).toBeVisible();
+  await page.getByLabel('"After" date').selectOption('2025-07-12');
+  await page.getByRole('button', { name: 'Show changes' }).click();
+  await expect(page.getByText('found no zones to check')).toBeVisible();
 });
 
 test('ошибка загрузки: можно повторить и открыть резервное сравнение', async ({ page }) => {
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Настройки показа' }).click();
-  await page.getByRole('switch', { name: 'Симулировать ошибку' }).click();
+  await page.getByRole('button', { name: 'Display settings' }).click();
+  await page.getByRole('switch', { name: 'Simulate an error' }).click();
   await page.keyboard.press('Escape');
-  await page.getByRole('button', { name: 'Показать изменения' }).click();
-  await expect(page.getByText('Не удалось загрузить результат')).toBeVisible({ timeout: 10_000 });
-  await expect(page.getByRole('button', { name: 'Повторить' })).toBeVisible();
-  await page.getByRole('button', { name: 'Открыть резервное сравнение' }).click();
-  await expect(page.getByText('Резервное сравнение (без карты)')).toBeVisible();
+  await page.getByRole('button', { name: 'Show changes' }).click();
+  await expect(page.getByText('Could not load the result')).toBeVisible({ timeout: 10_000 });
+  await expect(page.getByRole('button', { name: 'Retry' })).toBeVisible();
+  await page.getByRole('button', { name: 'Open fallback comparison' }).click();
+  await expect(page.getByText('Fallback comparison (no map)')).toBeVisible();
 });
 
 test('главная: кнопка ведёт на рабочий экран', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('heading', { level: 1 })).toContainText('Спутниковый контроль растительности');
-  await page.getByRole('button', { name: 'Открыть рабочий экран' }).click();
+  await expect(page.getByRole('heading', { level: 1 })).toContainText('Satellite vegetation monitoring');
+  await page.getByRole('button', { name: 'Open workspace' }).click();
   await expect(page).toHaveURL(/\/workspace(\?.*)?$/, { timeout: 15_000 });
 });
 
@@ -73,8 +73,8 @@ test('работает без интернета: все запросы идут
   const origin = new URL(baseURL!).origin;
   page.on('request', (r) => { const u = r.url(); if (!u.startsWith(origin) && !u.startsWith('data:') && !u.startsWith('blob:')) external.push(u); });
   await page.goto('/workspace');
-  await page.getByRole('button', { name: 'Показать изменения' }).click();
-  await expect(page.getByText('Вывод', { exact: true })).toBeVisible();
+  await page.getByRole('button', { name: 'Show changes' }).click();
+  await expect(page.getByText('Conclusion', { exact: true })).toBeVisible();
   await page.goto('/');
   await page.waitForTimeout(1500);
   expect(external).toEqual([]);
@@ -82,25 +82,25 @@ test('работает без интернета: все запросы идут
 
 test('ссылка хранит сценарий: перезагрузка возвращает тот же результат', async ({ page }) => {
   await page.goto('/workspace?from=2025-06-10&to=2025-08-05&run=1');
-  await expect(page.getByText('вырос с 0,52 до 0,60 (+0,08)')).toBeVisible({ timeout: 10_000 });
-  await page.getByRole('button', { name: '3D-рельеф' }).click();
+  await expect(page.getByText('rose from 0.52 to 0.60 (+0.08)')).toBeVisible({ timeout: 10_000 });
+  await page.getByRole('button', { name: '3D relief' }).click();
   await expect(page).toHaveURL(/view=3d/);
   await page.reload();
-  await expect(page.getByRole('button', { name: 'Показать смену' })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('button', { name: 'Play the change' })).toBeVisible({ timeout: 15_000 });
 });
 
 test('3D-рельеф: холст отрисован и есть управление сезоном', async ({ page }) => {
   await page.goto('/workspace?from=2025-06-10&to=2025-08-05&run=1&view=3d');
-  await expect(page.getByRole('slider', { name: /Сезон/ })).toBeVisible({ timeout: 15_000 });
+  await expect(page.getByRole('slider', { name: /Season/ })).toBeVisible({ timeout: 15_000 });
   await expect(page.locator('canvas[data-engine*="three"]')).toBeVisible();
-  await page.getByRole('button', { name: /К участку/ }).click();
+  await page.getByRole('button', { name: /To the plot/ }).click();
 });
 
 test('главная: демо можно поставить на паузу', async ({ page }) => {
   await page.goto('/');
-  const btn = page.getByRole('button', { name: 'Поставить анимацию на паузу' });
+  const btn = page.getByRole('button', { name: 'Pause animation' });
   await btn.click();
-  await expect(page.getByRole('button', { name: 'Продолжить анимацию' })).toHaveAttribute('aria-pressed', 'true');
+  await expect(page.getByRole('button', { name: 'Resume animation' })).toHaveAttribute('aria-pressed', 'true');
 });
 
 test('нет страницы без заголовка и ссылка «к содержимому» работает с клавиатуры', async ({ page }) => {
@@ -111,13 +111,13 @@ test('нет страницы без заголовка и ссылка «к с�
   await page.goto('/about');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await page.keyboard.press('Tab');
-  await expect(page.getByRole('link', { name: 'Перейти к содержимому' })).toBeFocused();
+  await expect(page.getByRole('link', { name: 'Skip to content' })).toBeFocused();
 });
 
 test('главная: нет выбора секторов, старт подлетает к цели и открывает рабочий экран', async ({ page }) => {
   await page.goto('/');
-  await expect(page.getByRole('button', { name: 'Самарканд' })).toHaveCount(0);
-  await expect(page.getByText('Активный сектор')).toHaveCount(0);
+  await expect(page.getByRole('button', { name: 'Samarkand' })).toHaveCount(0);
+  await expect(page.getByText('Active sector')).toHaveCount(0);
   await page.getByRole('button', { name: /Открыть рабочий экран/ }).click();
   await expect(page).toHaveURL(/\/workspace(\?.*)?$/, { timeout: 15_000 });
 });

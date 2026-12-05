@@ -67,7 +67,7 @@ float hash(vec3 p) { p = fract(p * 0.3183099 + 0.1); p *= 17.0; return fract(p.x
 float noise(vec3 x) { vec3 i = floor(x), f = fract(x); f = f * f * (3.0 - 2.0 * f);
   return mix(mix(mix(hash(i), hash(i + vec3(1,0,0)), f.x), mix(hash(i + vec3(0,1,0)), hash(i + vec3(1,1,0)), f.x), f.y),
              mix(mix(hash(i + vec3(0,0,1)), hash(i + vec3(1,0,1)), f.x), mix(hash(i + vec3(0,1,1)), hash(i + vec3(1,1,1)), f.x), f.y), f.z); }
-float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 5; i++) { s += a * noise(p); p *= 2.1; a *= 0.5; } return s; }
+float fbm(vec3 p) { float a = 0.5, s = 0.0; for (int i = 0; i < 3; i++) { s += a * noise(p); p *= 2.1; a *= 0.5; } return s; }
 void main() {
   vec3 p = normalize(vP);
   float t = uTime * 0.06;
@@ -125,7 +125,7 @@ export function Sun({ ctl }: { ctl: OrbitCtl }) {
 
   return (
     <group position={SUN_POS}>
-      <mesh><sphereGeometry args={[1.45, 64, 64]} /><shaderMaterial ref={body} vertexShader={sunVert} fragmentShader={sunFrag} uniforms={{ uTime: { value: 0 }, uBurst: { value: 0 } }} toneMapped={false} /></mesh>
+      <mesh><sphereGeometry args={[1.45, 32, 32]} /><shaderMaterial ref={body} vertexShader={sunVert} fragmentShader={sunFrag} uniforms={{ uTime: { value: 0 }, uBurst: { value: 0 } }} toneMapped={false} /></mesh>
       <mesh ref={coronaMesh} scale={11}><planeGeometry args={[1, 1]} /><shaderMaterial ref={corona} vertexShader="varying vec2 vUv; void main(){ vUv = uv; gl_Position = projectionMatrix * modelViewMatrix * vec4(position,1.0); }" fragmentShader={coronaFrag} uniforms={{ uTime: { value: 0 }, uBurst: { value: 0 } }} transparent depthWrite={false} blending={THREE.AdditiveBlending} /></mesh>
       <group ref={flares}>
         <mesh scale={[16, 1.1, 1]}><planeGeometry args={[1, 1]} /><meshBasicMaterial map={tex.streak} transparent depthWrite={false} blending={THREE.AdditiveBlending} opacity={0.4} toneMapped={false} /></mesh>
@@ -181,7 +181,7 @@ export function Moon() {
   useFrame((_, dt) => { if (ref.current) ref.current.rotation.y += dt * 0.02; });
   return (
     <mesh ref={ref} position={MOON_POS} rotation={[0.2, 0.4, 0]}>
-      <sphereGeometry args={[0.8, 64, 64]} />
+      <sphereGeometry args={[0.8, 32, 32]} />
       <shaderMaterial vertexShader={moonVert} fragmentShader={moonFrag} uniforms={{ uLight: { value: light } }} />
     </mesh>
   );

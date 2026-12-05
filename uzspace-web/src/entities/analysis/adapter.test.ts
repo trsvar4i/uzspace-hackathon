@@ -19,8 +19,8 @@ describe('toAnalysis', () => {
   });
   it('explains with zone', () => {
     const t = toAnalysis(dto([zone])).explanation;
-    expect(t).toContain('вырос с 0,52 до 0,60 (+0,08)');
-    expect(t).toContain('снизился на 0,15');
+    expect(t).toContain('rose from 0.52 to 0.60 (+0.08)');
+    expect(t).toContain('fell by 0.15');
   });
-  it('handles an empty zone list', () => expect(toAnalysis(dto([])).explanation).toContain('не выделил участков'));
+  it('handles an empty zone list', () => expect(toAnalysis(dto([])).explanation).toContain('found no plots'));
 });

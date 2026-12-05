@@ -22,19 +22,19 @@ export const REGION = { lonW: 53.5, lonE: 77.5, latS: 35.0, latN: 48.0 };
 export const CENTER = { lat: 41.6, lon: 65.5 };
 
 export type BeaconId = 'tashkent';
-export interface Beacon { id: BeaconId; name: string; lat: number; lon: number; status: string }
+export interface Beacon { id: BeaconId; lat: number; lon: number }
 /** Единственная цель: демонстрационная территория проекта находится в окрестностях Ташкента. */
-export const BEACONS: Beacon[] = [{ id: 'tashkent', name: 'Ташкент', lat: 41.27, lon: 69.2, status: 'демонстрационная территория' }];
+export const BEACONS: Beacon[] = [{ id: 'tashkent', lat: 41.27, lon: 69.2 }];
 
 /** Крупные города Узбекистана (приблизительные реальные координаты). */
-export const CITIES: { name: string; lat: number; lon: number; label?: boolean }[] = [
-  { name: 'Ташкент', lat: 41.3, lon: 69.24, label: false },
-  { name: 'Самарканд', lat: 39.65, lon: 66.96, label: true },
-  { name: 'Бухара', lat: 39.77, lon: 64.42, label: true },
-  { name: 'Нукус', lat: 42.46, lon: 59.61, label: true },
-  { name: 'Ургенч', lat: 41.55, lon: 60.63, label: true },
-  { name: 'Андижан', lat: 40.78, lon: 72.34, label: true },
-  { name: 'Навои', lat: 40.1, lon: 65.38, label: false },
-  { name: 'Карши', lat: 38.86, lon: 65.79, label: false },
-  { name: 'Термез', lat: 37.22, lon: 67.28, label: true },
+export const CITIES: { key: string; lat: number; lon: number; label?: boolean }[] = [
+  { key: 'pages.city_tashkent', lat: 41.3, lon: 69.24, label: false },
+  { key: 'pages.city_samarkand', lat: 39.65, lon: 66.96, label: true },
+  { key: 'pages.city_bukhara', lat: 39.77, lon: 64.42, label: true },
+  { key: 'pages.city_nukus', lat: 42.46, lon: 59.61, label: true },
+  { key: 'pages.city_urgench', lat: 41.55, lon: 60.63, label: true },
+  { key: 'pages.city_andijan', lat: 40.78, lon: 72.34, label: true },
+  { key: 'pages.city_navoi', lat: 40.1, lon: 65.38, label: false },
+  { key: 'pages.city_karshi', lat: 38.86, lon: 65.79, label: false },
+  { key: 'pages.city_termez', lat: 37.22, lon: 67.28, label: true },
 ];

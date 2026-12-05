@@ -1,10 +1,20 @@
 import type { Action, Band, Cause, Confidence, RecoveryVerdict } from '@/entities/plot/analytics';
+import { t } from '@/shared/i18n';
+import { fmtNum } from '@/shared/lib/format';
 
-export const causeLabel: Record<Cause, string> = { human: 'Человек: выпас и хозяйственная нагрузка', drought: 'Засуха', mixed: 'Смешанная причина', none: 'Значимого снижения нет' };
-export const causeShort: Record<Cause, string> = { human: 'Человек', drought: 'Засуха', mixed: 'Смешанная', none: 'Без снижения' };
-export const confLabel: Record<Confidence, string> = { low: 'низкая', medium: 'средняя', high: 'высокая' };
-export const actionLabel: Record<Action, string> = { invest: 'Вложить', wait: 'Подождать', ok: 'Норма' };
-export const bandLabel: Record<Band, string> = { below: 'ниже нормы', normal: 'в норме', above: 'выше нормы' };
-export const verdictLabel: Record<RecoveryVerdict, string> = { recovered: 'Получилось', partial: 'Частично', failed: 'Не получилось', too_early: 'Рано судить', no_intervention: 'Мер не было', nothing_to_restore: 'Восстанавливать нечего' };
+/** Словарь, значения которого переводятся в момент чтения: компоненты с useT() перерисовываются при смене языка. */
+function dict<K extends string>(map: Record<K, string>): Record<K, string> {
+  const o = {} as Record<K, string>;
+  for (const k of Object.keys(map) as K[]) Object.defineProperty(o, k, { get: () => t(map[k]), enumerable: true });
+  return o;
+}
+
+export const causeLabel = dict<Cause>({ human: 'plots.causeHuman', drought: 'plots.causeDrought', mixed: 'plots.causeMixed', none: 'plots.causeNone' });
+export const causeShort = dict<Cause>({ human: 'plots.causeHumanShort', drought: 'plots.causeDroughtShort', mixed: 'plots.causeMixedShort', none: 'plots.causeNoneShort' });
+export const confLabel = dict<Confidence>({ low: 'plots.confLow', medium: 'plots.confMedium', high: 'plots.confHigh' });
+export const actionLabel = dict<Action>({ invest: 'plots.actInvest', wait: 'plots.actWait', ok: 'plots.actOk' });
+export const bandLabel = dict<Band>({ below: 'plots.bandBelow', normal: 'plots.bandNormal', above: 'plots.bandAbove' });
+export const verdictLabel = dict<RecoveryVerdict>({ recovered: 'plots.vRecovered', partial: 'plots.vPartial', failed: 'plots.vFailed', too_early: 'plots.vTooEarly', no_intervention: 'plots.vNoInt', nothing_to_restore: 'plots.vNothing' });
+/** ММ-ДД → ДД.ММ (сезонные даты в ключах данных). */
 export const fmtDM = (md: string) => md.split('-').reverse().join('.');
-export const fmtCost = (n: number) => (n >= 1000 ? `${(n / 1000).toFixed(1).replace('.', ',')} тыс.` : `${Math.round(n)}`) + ' у.е.';
+export const fmtCost = (n: number) => (n >= 1000 ? t('plots.costK', { n: fmtNum(n / 1000, 1) }) : t('plots.costPlain', { n: Math.round(n) }));

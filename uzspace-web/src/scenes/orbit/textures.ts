@@ -79,3 +79,21 @@ export function louverTexture(): THREE.CanvasTexture {
   ctx.strokeStyle = 'rgba(70,82,98,0.4)'; ctx.lineWidth = 3; ctx.strokeRect(6, 6, S - 12, S - 12);
   const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
 }
+
+/** Эмблема миссии: полоса цветов флага Узбекистана, название и орбитальная дуга. */
+export function missionPatchTexture(): THREE.CanvasTexture {
+  const W = 680, H = 400, { c, ctx } = canvas(W, H);
+  ctx.fillStyle = '#0a1230'; ctx.fillRect(0, 0, W, H);
+  ctx.strokeStyle = '#d9e3ff'; ctx.lineWidth = 8; ctx.strokeRect(10, 10, W - 20, H - 20);
+  // флаг: синий, белый, зелёный, красные разделители
+  const fy = 46, fh = 46, fw = W - 120, fx = 60;
+  [['#1eb4e8', 0], ['#ce1126', 1], ['#ffffff', 2], ['#ce1126', 3], ['#1eb53a', 4]].forEach(([col, i]) => {
+    const hh = i === 1 || i === 3 ? 4 : fh / 3; const y = fy + (i === 0 ? 0 : i === 1 ? fh / 3 : i === 2 ? fh / 3 + 4 : i === 3 ? fh / 3 * 2 + 4 : fh / 3 * 2 + 8);
+    ctx.fillStyle = col as string; ctx.fillRect(fx, y, fw, hh);
+  });
+  ctx.fillStyle = '#fff'; ctx.font = '700 118px system-ui, sans-serif'; ctx.textAlign = 'center'; ctx.textBaseline = 'middle'; ctx.fillText('UZSPACE', W / 2, 190);
+  ctx.strokeStyle = '#DA7B93'; ctx.lineWidth = 6; ctx.beginPath(); ctx.ellipse(W / 2, 290, 250, 46, -0.06, 0.1, Math.PI - 0.1); ctx.stroke();
+  ctx.fillStyle = '#E5675C'; ctx.beginPath(); ctx.arc(W / 2 + 232, 300, 13, 0, 6.283); ctx.fill();
+  ctx.fillStyle = '#C9D3D2'; ctx.font = '500 36px system-ui, sans-serif'; ctx.fillText('NDVI · EARTH OBSERVATION', W / 2, 352);
+  const t = new THREE.CanvasTexture(c); t.colorSpace = THREE.SRGBColorSpace; t.anisotropy = 8; return t;
+}

@@ -1,17 +1,19 @@
 import { CFG } from '@/entities/plot/analytics';
+import { useT } from '@/shared/i18n';
 
 /** Формулы и допущения прямо в интерфейсе: чтобы вывод можно было проверить и оспорить. */
 export function HowItWorks() {
+  const { t } = useT();
   const A = CFG.attribution, S = CFG.signature, R = CFG.recovery, P = CFG.priority;
   return (
     <details className="group mt-8 border-t border-line pt-4 text-sm">
-      <summary className="cursor-pointer text-fg-2 transition-colors duration-150 hover:text-fg-1">Как это считается и какие допущения</summary>
+      <summary className="cursor-pointer text-fg-2 transition-colors duration-150 hover:text-fg-1">{t('plots.hiTitle')}</summary>
       <div className="mt-3 space-y-3 leading-relaxed text-fg-2">
-        <p className="border-l-2 border-straw pl-3 text-straw">Данные и допущения демонстрационные. Пороги и веса не откалиброваны на реальных данных и не утверждены ответственным за данные.</p>
-        <p><b className="text-fg-1">Норма участка.</b> Среднее по прошлым годам на каждую дату сезона. Коридор: норма ± {S.sigmaK}σ, не уже ±{S.minBand}. Выбранный год в норму не входит. Статус «по средней территории»: участок ниже или выше среднего на {S.regionGap} и более.</p>
-        <p><b className="text-fg-1">Причина.</b> Два набора признаков дают оценки «человек» и «засуха»: погода, синхронность соседей, локальность, резкость спада, граница участка (последний сезон), нагрузка выпаса. Веса: {Object.entries(A.weights).map(([k, v]) => `${k} ${v}`).join(', ')}. Если оценки отличаются меньше чем на {A.mixedMargin}, причина «смешанная». Снижение меньше {A.minDrop} от нормы причиной не разбирается.</p>
-        <p><b className="text-fg-1">Восстановление.</b> Лето участка за {R.beforeYears} года до меры и все годы после, минус то же у участков без мер (медиана). «Получилось»: эффект от {R.effectOk} и закрыто от {Math.round(R.ratioOk * 100)}% отставания; «частично»: от {R.effectPartial} и {Math.round(R.ratioPartial * 100)}%.</p>
-        <p><b className="text-fg-1">Приоритет.</b> Тяжесть × (0,6 + 0,4 × устойчивость) × площадь × возвращаемость (человек {P.recoverability.human}, смешанная {P.recoverability.mixed}, засуха {P.recoverability.drought}). Стоимость: площадь × цена меры (в условных единицах). Очередь по пользе на единицу стоимости; вложения идут по порядку, пока следующий участок помещается в бюджет.</p>
+        <p className="border-l-2 border-straw pl-3 text-straw">{t('plots.hiDemo')}</p>
+        <p><b className="text-fg-1">{t('plots.hiNorm')}</b> {t('plots.hiNormText', { k: S.sigmaK, min: S.minBand, gap: S.regionGap })}</p>
+        <p><b className="text-fg-1">{t('plots.hiCause')}</b> {t('plots.hiCauseText', { weights: t('plots.wSignals', A.weights as unknown as Record<string, number>), margin: A.mixedMargin, minDrop: A.minDrop })}</p>
+        <p><b className="text-fg-1">{t('plots.hiRecovery')}</b> {t('plots.hiRecoveryText', { years: R.beforeYears, ok: R.effectOk, okPct: Math.round(R.ratioOk * 100), partial: R.effectPartial, partialPct: Math.round(R.ratioPartial * 100) })}</p>
+        <p><b className="text-fg-1">{t('plots.hiPriority')}</b> {t('plots.hiPriorityText', { human: P.recoverability.human, mixed: P.recoverability.mixed, drought: P.recoverability.drought })}</p>
       </div>
     </details>
   );

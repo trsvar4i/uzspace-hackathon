@@ -1,3 +1,4 @@
+import { t, useLocale } from '@/shared/i18n';
 import type { ZodType } from 'zod';
 import { demoFlags, env } from '@/shared/config/env';
 
@@ -18,17 +19,17 @@ export async function getJson<T>(path: string, schema: ZodType<T>, params?: Reco
   let res: Response;
   try {
     res = await fetch(`${env.apiUrl}${path}${qs}`, {
-      headers: demoFlags.failAnalysis ? { 'x-demo-fail': '1' } : undefined,
+      headers: { 'Accept-Language': useLocale.getState().locale, ...(demoFlags.failAnalysis ? { 'x-demo-fail': '1' } : {}) },
     });
   } catch {
-    throw new ApiError('Нет соединения с источником данных', 'NETWORK');
+    throw new ApiError(t('common.errNetwork'), 'NETWORK');
   }
   const body: unknown = await res.json().catch(() => null);
   if (!res.ok) {
     const e = (body as { error?: { code?: string; message?: string; details?: unknown } } | null)?.error;
-    throw new ApiError(e?.message ?? `Источник данных вернул ошибку ${res.status}`, e?.code ?? 'HTTP', res.status, e?.details);
+    throw new ApiError(e?.message ?? t('common.errHttp', { status: res.status }), e?.code ?? 'HTTP', res.status, e?.details);
   }
   const parsed = schema.safeParse(body);
-  if (!parsed.success) throw new ApiError('Данные пришли в неожиданном формате', 'BAD_FORMAT', res.status, parsed.error.issues);
+  if (!parsed.success) throw new ApiError(t('common.errFormat'), 'BAD_FORMAT', res.status, parsed.error.issues);
   return parsed.data;
 }

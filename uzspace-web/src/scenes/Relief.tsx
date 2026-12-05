@@ -6,6 +6,7 @@ import { animate } from 'motion';
 import { Play, Crosshair } from 'lucide-react';
 import type { BBox } from '@/entities/territory/model';
 import { Button } from '@/shared/ui/Button';
+import { useT } from '@/shared/i18n';
 
 const G = 200; // ячеек по стороне
 const SCALE = 0.4; // высота на единицу NDVI
@@ -191,6 +192,7 @@ export interface ReliefProps {
 }
 
 export default function Relief({ fromData, toData, labels, bbox, ring, zoneLabel }: ReliefProps) {
+  const { t } = useT();
   const [arrays, setArrays] = useState<{ a: Float32Array; b: Float32Array; ca: Float32Array; cb: Float32Array; size: number } | null>(null);
   const [error, setError] = useState(false);
   const [mixV, setMixV] = useState(0);
@@ -218,30 +220,30 @@ export default function Relief({ fromData, toData, labels, bbox, ring, zoneLabel
   // При открытии 3D один раз проигрываем смену «До → После».
   useEffect(() => { if (arrays) { const t = setTimeout(play, 600); return () => clearTimeout(t); } }, [arrays]); // eslint-disable-line
 
-  if (error) return <div role="alert" className="grid size-full place-items-center text-sm text-fg-2">Не удалось загрузить данные для 3D. Откройте карту.</div>;
+  if (error) return <div role="alert" className="grid size-full place-items-center text-sm text-fg-2">{t('pages.reliefFailed')}</div>;
   return (
-    <div className="relative size-full bg-[radial-gradient(ellipse_at_50%_40%,#17211b,#0a100c_70%)]">
+    <div className="relative size-full bg-[radial-gradient(ellipse_at_50%_40%,#141c3a,#070b18_70%)]">
       {arrays ? (
-        <Canvas dpr={[1, 1.5]} camera={{ fov: 38, near: 0.05, far: 50 }} gl={{ antialias: true }} aria-label="3D-рельеф NDVI: высота и цвет показывают значение индекса. Перетащите, чтобы повернуть.">
+        <Canvas dpr={[1, 1.5]} camera={{ fov: 38, near: 0.05, far: 50 }} gl={{ antialias: true }} aria-label={t('pages.reliefAria')}>
           <Terrain {...arrays} ring={uvRing} mix={mix} goal={goal} zoneOn zoneXZ={zoneXZ} />
           <Rig zoneXZ={zoneXZ} goal={goal} />
         </Canvas>
       ) : (
-        <div className="grid size-full place-items-center text-sm text-fg-2" aria-busy="true">Строим рельеф…</div>
+        <div className="grid size-full place-items-center text-sm text-fg-2" aria-busy="true">{t('pages.reliefBuilding')}</div>
       )}
 
       <div className="absolute inset-x-0 bottom-4 z-10 mx-auto flex w-[min(420px,calc(100%-2rem))] flex-col gap-2 rounded-lg bg-bg-0/90 p-3 shadow-float">
         <div className="flex items-center gap-3 text-xs">
-          <span className={mixV < 0.5 ? 'text-fg-1' : 'text-fg-3'}>До · {labels.before}</span>
-          <input type="range" name="season-mix" autoComplete="off" min={0} max={1} step={0.01} value={mixV} onChange={(ev) => set(Number(ev.target.value))} aria-label="Сезон: от «До» к «После»" className="h-1 flex-1 cursor-pointer accent-[var(--color-straw)]" />
-          <span className={mixV >= 0.5 ? 'text-fg-1' : 'text-fg-3'}>После · {labels.after}</span>
+          <span className={mixV < 0.5 ? 'text-fg-1' : 'text-fg-3'}>{t('workspace.beforeTag', { label: labels.before })}</span>
+          <input type="range" name="season-mix" autoComplete="off" min={0} max={1} step={0.01} value={mixV} onChange={(ev) => set(Number(ev.target.value))} aria-label={t('pages.reliefMix')} className="h-1 flex-1 cursor-pointer accent-[var(--color-straw)]" />
+          <span className={mixV >= 0.5 ? 'text-fg-1' : 'text-fg-3'}>{t('workspace.afterTag', { label: labels.after })}</span>
         </div>
         <div className="flex items-center gap-2">
-          <Button size="sm" variant="outline" onClick={play}><Play className="size-3.5" />Показать смену</Button>
-          {zoneXZ && <Button size="sm" variant="outline" onClick={() => { goal.current += 1; }}><Crosshair className="size-3.5" />К участку{zoneLabel ? ` · ${zoneLabel}` : ''}</Button>}
+          <Button size="sm" variant="outline" onClick={play}><Play className="size-3.5" />{t('pages.reliefPlay')}</Button>
+          {zoneXZ && <Button size="sm" variant="outline" onClick={() => { goal.current += 1; }}><Crosshair className="size-3.5" />{t('pages.reliefToZone')}{zoneLabel ? ` · ${zoneLabel}` : ''}</Button>}
         </div>
       </div>
-      <p className="pointer-events-none absolute top-4 right-4 left-4 text-right text-xs text-fg-2 md:left-auto md:max-w-60">Высота и цвет — значение NDVI. Перетащите, чтобы повернуть, колесо — приблизить.</p>
+      <p className="pointer-events-none absolute top-4 right-4 left-4 text-right text-xs text-fg-2 md:left-auto md:max-w-60">{t('pages.reliefHint')}</p>
     </div>
   );
 }

@@ -17,13 +17,15 @@ import { LayerPanel } from '@/widgets/layer-panel/LayerPanel';
 import { ResultPanel } from '@/widgets/result-panel/ResultPanel';
 import { SourceBar } from '@/widgets/source-bar/SourceBar';
 import { StaticCompare } from '@/widgets/map-view/StaticCompare';
+import { useT } from '@/shared/i18n';
 
 const NO_ZONES: Zone[] = [];
 const Relief = lazy(() => import('@/scenes/Relief'));
 const MapView = lazy(() => import('@/widgets/map-view/MapView').then((m) => ({ default: m.MapView })));
 
 export default function WorkspacePage() {
-  usePageTitle('Рабочий экран');
+  const { t: tt } = useT();
+  usePageTitle(tt('workspace.pageTitle'));
   const territory = useTerritory();
   const dates = useDates();
   const s = useWorkspace();
@@ -68,9 +70,9 @@ export default function WorkspacePage() {
       <Shell demo>
         <div role="alert" className="m-auto max-w-md border-l-2 border-alert bg-bg-1 p-6 text-center">
           <AlertTriangle className="mx-auto mb-3 size-8 text-alert" aria-hidden />
-          <h1 className="text-lg font-medium">Не удалось загрузить территорию и даты</h1>
+          <h1 className="text-lg font-medium">{tt('workspace.loadFailed')}</h1>
           <p className="mt-2 text-sm text-fg-2">{err.message}</p>
-          <Button className="mt-4" onClick={() => { territory.refetch(); dates.refetch(); }}>Повторить</Button>
+          <Button className="mt-4" onClick={() => { territory.refetch(); dates.refetch(); }}>{tt('workspace.retry')}</Button>
         </div>
       </Shell>
     );
@@ -105,36 +107,36 @@ export default function WorkspacePage() {
         </aside>
 
         <main id="main" className="flex min-h-0 flex-col">
-          <h1 className="sr-only">Сравнение снимков территории за две даты</h1>
+          <h1 className="sr-only">{tt('workspace.h1')}</h1>
           <div className="relative h-[62vh] min-h-[420px] lg:h-auto lg:min-h-0 lg:flex-1">
             {show3d && result ? (
-              <ErrorBoundary fallback={(reset) => <div className="grid size-full place-items-center gap-2 text-center text-sm text-fg-2"><p>3D не запустился. Карта и сравнение доступны.</p><Button size="sm" variant="outline" onClick={() => { reset(); setView('map'); }}>Вернуться к карте</Button></div>}>
-                <Suspense fallback={<div className="grid size-full place-items-center text-sm text-fg-2"><Loader2 className="size-5 animate-spin" aria-label="Загрузка 3D" /></div>}>
+              <ErrorBoundary fallback={(reset) => <div className="grid size-full place-items-center gap-2 text-center text-sm text-fg-2"><p>{tt('workspace.threeDFailed')}</p><Button size="sm" variant="outline" onClick={() => { reset(); setView('map'); }}>{tt('workspace.backToMap')}</Button></div>}>
+                <Suspense fallback={<div className="grid size-full place-items-center text-sm text-fg-2"><Loader2 className="size-5 animate-spin" aria-label={tt('workspace.loading3d')} /></div>}>
                   <Relief fromData={dataOf(result.from)} toData={dataOf(result.to)} labels={labels} bbox={t.bbox} ring={zones[0]?.geometry.coordinates[0] ?? null} zoneLabel={zones[0]?.label} />
                 </Suspense>
               </ErrorBoundary>
-            ) : useStatic ? staticView(noWebGL ? 'WebGL недоступен' : 'включено вручную') : (
+            ) : useStatic ? staticView(noWebGL ? tt('workspace.reasonNoWebgl') : tt('workspace.reasonManual')) : (
               <ErrorBoundary fallback={(reset) => (
                 <div className="relative size-full">
-                  {staticView('карта не загрузилась')}
-                  <Button size="sm" variant="outline" onClick={reset} className="absolute top-16 left-4 bg-bg-0/80">Повторить загрузку карты</Button>
+                  {staticView(tt('workspace.reasonMapFailed'))}
+                  <Button size="sm" variant="outline" onClick={reset} className="absolute top-16 left-4 bg-bg-0/80">{tt('workspace.retryMap')}</Button>
                 </div>
               )}>
-                <Suspense fallback={<div className="grid size-full place-items-center text-fg-2"><Loader2 className="size-6 animate-spin" aria-label="Загрузка карты" /></div>}>
+                <Suspense fallback={<div className="grid size-full place-items-center text-fg-2"><Loader2 className="size-6 animate-spin" aria-label={tt('workspace.loadingMap')} /></div>}>
                   <MapView territory={t} images={images} labels={labels} compare={!!result} showChange={showChange} zones={zones} zoneStat={zoneStat} focusZone={s.focusZone} />
                 </Suspense>
               </ErrorBoundary>
             )}
             {can3d && (
-              <div role="group" aria-label="Вид" className="absolute top-14 left-4 z-20 flex gap-0.5 rounded-lg bg-bg-0/90 p-0.5 shadow-float">
-                {([['map', 'Карта'], ['3d', '3D-рельеф']] as const).map(([id, label]) => (
+              <div role="group" aria-label={tt('workspace.viewGroup')} className="absolute top-14 left-4 z-20 flex gap-0.5 rounded-lg bg-bg-0/90 p-0.5 shadow-float">
+                {([['map', tt('workspace.viewMap')], ['3d', tt('workspace.view3d')]] as const).map(([id, label]) => (
                   <button key={id} aria-pressed={view === id} onClick={() => setView(id)} className={`cursor-pointer rounded-md px-3 py-1.5 text-[13px] transition-colors duration-150 ${view === id ? 'bg-ink text-bg-0' : 'text-fg-2 hover:text-fg-1'}`}>{label}</button>
                 ))}
               </div>
             )}
             {s.run && analysis.isFetching && !analysis.data && (
               <div role="status" className="pointer-events-none absolute inset-x-0 top-16 z-20 mx-auto flex w-fit items-center gap-2 rounded-lg bg-bg-0/90 px-4 py-2 text-sm text-fg-1 shadow-float">
-                <Loader2 className="size-4 animate-spin text-straw" aria-hidden />Загружаем результат для пары {fmtDateShort(s.run.from)} → {fmtDateShort(s.run.to)}
+                <Loader2 className="size-4 animate-spin text-straw" aria-hidden />{tt('workspace.loadingResult', { from: fmtDateShort(s.run.from), to: fmtDateShort(s.run.to) })}
               </div>
             )}
           </div>

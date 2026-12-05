@@ -10,10 +10,10 @@ interface Props extends ButtonHTMLAttributes<HTMLButtonElement> {
 }
 
 const variants: Record<Variant, string> = {
-  solid: 'bg-ink text-bg-0 font-medium hover:bg-white',
+  solid: 'bg-accent text-bg-1 font-medium hover:bg-accent-lt',
   outline: 'border border-line-2 text-fg-1 hover:border-fg-2 hover:bg-white/5',
   ghost: 'text-fg-2 hover:text-fg-1 hover:bg-white/5',
-  danger: 'bg-alert text-bg-0 font-medium hover:brightness-110',
+  danger: 'bg-alert text-bg-1 font-medium hover:brightness-110',
 };
 const sizes = { sm: 'h-8 px-3 text-[13px]', md: 'h-10 px-4 text-sm', lg: 'h-12 px-6 text-[15px]' };
 

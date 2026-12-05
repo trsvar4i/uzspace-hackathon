@@ -1,3 +1,4 @@
+import { useT } from '@/shared/i18n';
 import { lazy, Suspense } from 'react';
 import { BrowserRouter, HashRouter, Route, Routes } from 'react-router';
 
@@ -29,17 +30,18 @@ function AppRoutes() {
 }
 
 export function App() {
+  const { t } = useT();
   return (
     <ErrorBoundary fallback={(reset, e) => (
       <div role="alert" className="grid min-h-dvh place-items-center p-6 text-center"><div className="max-w-md">
-        <h1 className="text-xl font-medium">Что-то пошло не так</h1><p className="mt-2 text-sm text-fg-2">{e.message}</p>
-        <button onClick={() => { reset(); location.assign(import.meta.env.VITE_STANDALONE ? '#/workspace' : '/workspace'); }} className="mt-4 cursor-pointer rounded-lg bg-ink px-4 py-2 font-medium text-bg-0">Перезагрузить</button>
+        <h1 className="text-xl font-medium">{t('common.somethingWrong')}</h1><p className="mt-2 text-sm text-fg-2">{e.message}</p>
+        <button onClick={() => { reset(); location.assign(import.meta.env.VITE_STANDALONE ? '#/workspace' : '/workspace'); }} className="mt-4 cursor-pointer rounded-lg bg-accent px-4 py-2 font-medium text-bg-1">{t('common.reload')}</button>
       </div></div>
     )}>
     <Providers>
       <Router>
-        <a href="#main" className="sr-only-focus fixed top-2 left-2 z-[100] rounded-lg bg-ink px-4 py-2 text-sm font-medium text-bg-0 focus:static">Перейти к содержимому</a>
-        <Suspense fallback={<div className="grid min-h-dvh place-items-center"><Loader2 className="size-6 animate-spin text-straw" aria-label="Загрузка" /></div>}>
+        <a href="#main" className="sr-only-focus fixed top-2 left-2 z-[100] rounded-lg bg-accent px-4 py-2 text-sm font-medium text-bg-1 focus:static">{t('common.skipToContent')}</a>
+        <Suspense fallback={<div className="grid min-h-dvh place-items-center"><Loader2 className="size-6 animate-spin text-straw" aria-label={t('common.loading')} /></div>}>
           <AppRoutes />
         </Suspense>
       </Router>

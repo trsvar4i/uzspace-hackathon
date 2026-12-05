@@ -10,11 +10,12 @@ import { fmtDelta } from '@/shared/lib/format';
 import { Tooltip } from '@/shared/ui/Tooltip';
 import { graticule, imageCoords, zonesToGeoJson } from './geo';
 import { ZoneReadout, type ZoneStat } from './ZoneReadout';
+import { t as tr, useT } from '@/shared/i18n';
 
 setWorkerUrl(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })));
 
 /** Стиль без внешних тайлов — карта полностью работает офлайн. */
-const baseStyle: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#0a100c' } }] };
+const baseStyle: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#2F4454' } }] };
 const PAD = 56;
 const BLINK_MS = 800;
 const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -34,7 +35,7 @@ function zoneLabel(z: Zone): HTMLElement {
   const el = document.createElement('div');
   el.className = 'pointer-events-none flex flex-col items-center gap-0.5 rounded-sm bg-bg-0/90 px-2.5 py-1.5 text-xs shadow-float';
   el.innerHTML = `<b class="font-medium"></b><i class="not-italic font-medium text-alert"></i><span class="absolute -bottom-3.5 size-2.5 animate-pulse-ring rounded-full bg-alert"></span>`;
-  el.querySelector('b')!.textContent = `${z.label}: проверить первым`;
+  el.querySelector('b')!.textContent = tr('workspace.checkFirst', { zone: z.label });
   el.querySelector('i')!.textContent = `NDVI ${fmtDelta(z.delta)}`;
   return el;
 }
@@ -56,12 +57,12 @@ function addLayers(map: MlMap, p: MapViewProps, role: 'bottom' | 'top') {
     map.addLayer({ id: 'change', type: 'raster', source: 'change', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0.9 } });
   }
   map.addSource('boundary', { type: 'geojson', data: p.territory.boundary });
-  map.addLayer({ id: 'boundary', type: 'line', source: 'boundary', paint: { 'line-color': '#e8eee6', 'line-width': 1.5, 'line-dasharray': [3, 2], 'line-opacity': 0.9 } });
+  map.addLayer({ id: 'boundary', type: 'line', source: 'boundary', paint: { 'line-color': '#F4EFE9', 'line-width': 1.5, 'line-dasharray': [3, 2], 'line-opacity': 0.9 } });
   map.addSource('spotlight', { type: 'geojson', data: spotlight() });
   map.addLayer({ id: 'spotlight', type: 'fill', source: 'spotlight', paint: { 'fill-color': '#050805', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 700, delay: 0 } } });
   map.addSource('zones', { type: 'geojson', data: zonesToGeoJson([]) });
-  map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', layout: { visibility: 'none' }, paint: { 'fill-color': '#ff6b57', 'fill-opacity': 0.1 } });
-  map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', layout: { visibility: 'none' }, paint: { 'line-color': '#ff6b57', 'line-width': 2.5 } });
+  map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', layout: { visibility: 'none' }, paint: { 'fill-color': '#E5675C', 'fill-opacity': 0.1 } });
+  map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', layout: { visibility: 'none' }, paint: { 'line-color': '#E5675C', 'line-width': 2.5 } });
 }
 
 /** Плавное движение шторки (до 300 мс; не используем для клавиатурных действий). */
@@ -77,6 +78,7 @@ function tween(from: number, to: number, set: (v: number) => void, ms = 450) {
 }
 
 export function MapView(props: MapViewProps) {
+  const { t: tt } = useT();
   const stageRef = useRef<HTMLDivElement>(null);
   const bottomEl = useRef<HTMLDivElement>(null);
   const topEl = useRef<HTMLDivElement>(null);
@@ -182,14 +184,14 @@ export function MapView(props: MapViewProps) {
   const tag = 'pointer-events-none absolute top-4 z-10 rounded-sm bg-bg-0/85 px-2.5 py-1 text-xs shadow-float';
   const noBlink = prefersReduced();
   return (
-    <div ref={stageRef} className="relative size-full overflow-hidden bg-[#0a100c]" style={{ ['--split' as string]: props.compare ? `${split}%` : '100%' }}>
+    <div ref={stageRef} className="relative size-full overflow-hidden bg-[#2F4454]" style={{ ['--split' as string]: props.compare ? `${split}%` : '100%' }}>
       {/* MapLibre сам задаёт контейнеру position:relative, поэтому позиционируем внешние обёртки. */}
-      <div className="absolute inset-0"><div ref={bottomEl} className="size-full" role="region" aria-label="Карта: снимок «До»" /></div>
-      <div className="absolute inset-0 [clip-path:inset(0_0_0_var(--split))]"><div ref={topEl} className="size-full" role="region" aria-label="Карта: снимок «После»" /></div>
+      <div className="absolute inset-0"><div ref={bottomEl} className="size-full" role="region" aria-label={tt('workspace.mapBeforeRegion')} /></div>
+      <div className="absolute inset-0 [clip-path:inset(0_0_0_var(--split))]"><div ref={topEl} className="size-full" role="region" aria-label={tt('workspace.mapAfterRegion')} /></div>
       <div className="pointer-events-none absolute inset-0 z-[1] shadow-[inset_0_0_120px_rgb(0_0_0/0.5)]" />
 
       <div className="absolute top-4 right-4 z-10 flex flex-col overflow-hidden rounded-lg bg-bg-0/85 shadow-float">
-        {[{ l: 'Приблизить', i: <Plus className="size-4" />, f: () => zoom(1) }, { l: 'Отдалить', i: <Minus className="size-4" />, f: () => zoom(-1) }, { l: 'Сбросить вид', i: <Home className="size-4" />, f: reset }].map((b) => (
+        {[{ l: tt('workspace.zoomIn'), i: <Plus className="size-4" />, f: () => zoom(1) }, { l: tt('workspace.zoomOut'), i: <Minus className="size-4" />, f: () => zoom(-1) }, { l: tt('workspace.resetView'), i: <Home className="size-4" />, f: reset }].map((b) => (
           <Tooltip key={b.l} label={b.l} side="left"><button aria-label={b.l} onClick={b.f} className="grid size-9 cursor-pointer place-items-center border-b border-line text-fg-1 transition-colors duration-150 last:border-0 hover:bg-white/10">{b.i}</button></Tooltip>
         ))}
       </div>
@@ -200,24 +202,24 @@ export function MapView(props: MapViewProps) {
             <>
               <div className="pointer-events-none absolute inset-y-0 z-[5] w-px bg-ink shadow-[0_0_0_1px_rgb(0_0_0/0.35)]" style={{ left: 'var(--split)' }} />
               <div
-                role="slider" tabIndex={0} aria-label="Шторка «До / После»" aria-orientation="horizontal"
-                aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)} aria-valuetext={`Показано «После»: ${Math.round(100 - split)}%`}
+                role="slider" tabIndex={0} aria-label={tt('workspace.sliderName')} aria-orientation="horizontal"
+                aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)} aria-valuetext={tt('workspace.sliderText', { pct: Math.round(100 - split) })}
                 onPointerDown={onDown} onPointerMove={onMove} onKeyDown={onKey}
                 className="absolute top-1/2 z-[6] grid size-11 -translate-x-1/2 -translate-y-1/2 cursor-ew-resize touch-none place-items-center rounded-full bg-ink text-[11px] text-bg-0 shadow-float select-none transition-transform duration-150 hover:scale-105 focus-visible:scale-105"
                 style={{ left: 'var(--split)' }}
               >◂ ▸</div>
-              <span className={`${tag} left-4`}>До · {props.labels.before}</span>
-              <span className={`${tag} right-16`}>После · {props.labels.after}</span>
+              <span className={`${tag} left-4`}>{tt('workspace.beforeTag', { label: props.labels.before })}</span>
+              <span className={`${tag} right-16`}>{tt('workspace.afterTag', { label: props.labels.after })}</span>
             </>
           )}
           {blink && (
             <span aria-live="off" className="pointer-events-none absolute top-4 left-1/2 z-10 -translate-x-1/2 rounded-sm bg-ink px-3 py-1 text-sm font-medium text-bg-0 shadow-float">
-              {split === 0 ? `После · ${props.labels.after}` : `До · ${props.labels.before}`}
+              {split === 0 ? tt('workspace.afterTag', { label: props.labels.after }) : tt('workspace.beforeTag', { label: props.labels.before })}
             </span>
           )}
-          <div role="group" aria-label="Способ сравнения" className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-0.5 rounded-lg bg-bg-0/90 p-0.5 shadow-float">
-            {([['swipe', 'Шторка'], ['blink', 'Мигание']] as const).map(([id, label]) => (
-              <Tooltip key={id} label={id === 'blink' ? (noBlink ? 'Отключено: в системе включено «уменьшить движение»' : 'Снимки быстро сменяют друг друга на одном месте — изменения сразу бросаются в глаза') : 'Двигайте шторку между снимками'}>
+          <div role="group" aria-label={tt('workspace.compareMode')} className="absolute bottom-4 left-1/2 z-10 flex -translate-x-1/2 gap-0.5 rounded-lg bg-bg-0/90 p-0.5 shadow-float">
+            {([['swipe', tt('workspace.modeSwipe')], ['blink', tt('workspace.modeBlink')]] as const).map(([id, label]) => (
+              <Tooltip key={id} label={id === 'blink' ? (noBlink ? tt('workspace.blinkDisabled') : tt('workspace.blinkHint')) : tt('workspace.swipeHint')}>
                 <button aria-pressed={mode === id} disabled={id === 'blink' && noBlink} onClick={() => { setMode(id); if (id === 'swipe') setSplit(50); }}
                   className={cn('cursor-pointer rounded-md px-3 py-1.5 text-[13px] transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-40', mode === id ? 'bg-ink text-bg-0' : 'text-fg-2 hover:text-fg-1')}>{label}</button>
               </Tooltip>
@@ -225,7 +227,7 @@ export function MapView(props: MapViewProps) {
           </div>
         </>
       ) : (
-        <span className={`${tag} left-4`}>Снимок · {props.labels.before}</span>
+        <span className={`${tag} left-4`}>{tt('workspace.imageTag', { label: props.labels.before })}</span>
       )}
 
       {props.zoneStat && <ZoneReadout stat={props.zoneStat} visible={spot} />}
@@ -235,9 +237,9 @@ export function MapView(props: MapViewProps) {
       </div>
       {showChange && images.change && (
         <div className="absolute right-4 bottom-4 z-10 max-w-60 rounded-lg bg-bg-0/90 p-3 text-xs shadow-float">
-          <div className="mb-1.5 font-medium">Слой изменений</div>
-          <div className="flex items-center gap-2"><span className="h-2.5 w-10 shrink-0 rounded-sm bg-gradient-to-r from-alert/40 to-alert" /><span className="text-fg-2">NDVI снизился на 0,05 и больше</span></div>
-          <div className="mt-1.5 flex items-center gap-2"><span className="h-3 w-10 shrink-0 rounded-sm border-2 border-alert" /><span className="text-fg-2">участок для проверки</span></div>
+          <div className="mb-1.5 font-medium">{tt('workspace.legendChange')}</div>
+          <div className="flex items-center gap-2"><span className="h-2.5 w-10 shrink-0 rounded-sm bg-gradient-to-r from-alert/40 to-alert" /><span className="text-fg-2">{tt('workspace.legendDrop')}</span></div>
+          <div className="mt-1.5 flex items-center gap-2"><span className="h-3 w-10 shrink-0 rounded-sm border-2 border-alert" /><span className="text-fg-2">{tt('workspace.legendZone')}</span></div>
         </div>
       )}
     </div>

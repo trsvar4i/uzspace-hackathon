@@ -3,10 +3,12 @@ import { Pause, Play } from 'lucide-react';
 import { useDates } from '@/entities/territory/hooks';
 import { useAnalysis } from '@/entities/analysis/hooks';
 import { fmtDateShort, fmtDelta, fmtNdvi } from '@/shared/lib/format';
+import { useT } from '@/shared/i18n';
 import { Skeleton } from '@/shared/ui/Skeleton';
 
 /** Живое демо продукта: шторка «До / После» сама ездит по тем же данным, что и рабочий экран. */
 export function LiveCompare() {
+  const { t } = useT();
   const dates = useDates();
   const [paused, setPaused] = useState(false);
   const rec = dates.data?.recommended ?? null;
@@ -19,7 +21,7 @@ export function LiveCompare() {
   const cx = zone ? ((zone.center[0] - w) / (e - w)) * 100 : 0, cy = zone ? ((n - zone.center[1]) / (n - s)) * 100 : 0;
 
   return (
-    <figure className="w-full" aria-label="Демонстрация сравнения двух снимков" style={{ ['--play' as string]: paused ? 'paused' : 'running' }}>
+    <figure className="w-full" aria-label={t('landing.cmpAria')} style={{ ['--play' as string]: paused ? 'paused' : 'running' }}>
       <div className="relative aspect-square w-full overflow-hidden rounded-lg bg-bg-1 shadow-float">
         <img src={img(rec.from)} alt="" width={800} height={800} className="absolute inset-0 size-full object-fill" draggable={false} />
         <div className="swipe-clip absolute inset-0">
@@ -30,10 +32,10 @@ export function LiveCompare() {
         {zone && pts && (
           <>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden>
-              <polygon points={pts} fill="rgb(255 107 87 / 0.1)" stroke="#ff6b57" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <polygon points={pts} fill="rgb(229 103 92 / 0.1)" stroke="#E5675C" strokeWidth="2" vectorEffect="non-scaling-stroke" />
             </svg>
             <div className="absolute -translate-x-1/2 -translate-y-full rounded-sm bg-bg-0/90 px-2.5 py-1.5 text-xs shadow-float" style={{ left: `${cx}%`, top: `${cy - 9}%` }}>
-              <span className="block font-medium">{zone.label}: проверить первым</span>
+              <span className="block font-medium">{t('landing.cmpCheck', { zone: zone.label })}</span>
               <span className="font-medium text-alert">NDVI {fmtDelta(zone.delta)}</span>
             </div>
           </>
@@ -43,8 +45,8 @@ export function LiveCompare() {
       </div>
       <figcaption className="mt-3 flex items-center gap-3 text-sm text-fg-2">
         <span aria-hidden className="ndvi-ramp h-1.5 w-16 shrink-0 rounded-full" />
-        <button onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? 'Продолжить анимацию' : 'Поставить анимацию на паузу'} className="order-last ml-auto grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-fg-2 transition-colors duration-150 hover:bg-white/5 hover:text-fg-1">{paused ? <Play className="size-4" /> : <Pause className="size-4" />}</button>
-        {a ? <span>Средний NDVI вырос с {fmtNdvi(a.metrics.before)} до {fmtNdvi(a.metrics.after)}, но один участок потерял {fmtNdvi(Math.abs(zone?.delta ?? 0))}.</span> : <span>Загружаем пример…</span>}
+        <button onClick={() => setPaused((p) => !p)} aria-pressed={paused} aria-label={paused ? t('landing.cmpPlay') : t('landing.cmpPause')} className="order-last ml-auto grid size-8 shrink-0 cursor-pointer place-items-center rounded-md text-fg-2 transition-colors duration-150 hover:bg-white/5 hover:text-fg-1">{paused ? <Play className="size-4" /> : <Pause className="size-4" />}</button>
+        {a ? <span>{t('landing.cmpSummary', { before: fmtNdvi(a.metrics.before), after: fmtNdvi(a.metrics.after), drop: fmtNdvi(Math.abs(zone?.delta ?? 0)) })}</span> : <span>{t('landing.cmpLoading')}</span>}
       </figcaption>
     </figure>
   );

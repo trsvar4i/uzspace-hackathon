@@ -4,45 +4,45 @@ import gsap from 'gsap';
 import { ScrollTrigger } from 'gsap/ScrollTrigger';
 import { useGSAP } from '@gsap/react';
 import { ArrowRight } from 'lucide-react';
-import { useWorkspace } from '@/features/workspace/store';
 import { SettingsMenu } from '@/features/quality-switch/SettingsMenu';
 import { hasWebGL } from '@/shared/hooks/useWebGL';
 import { Badge } from '@/shared/ui/Badge';
 import { Logo } from '@/shared/ui/Logo';
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { createCtl } from '@/scenes/orbit/ctl';
-import { HeroFallback } from './HeroFallback';
 import { LiveCompare } from './LiveCompare';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { CauseIcon, CompareIcon, NormIcon, PriorityIcon, RecoveryIcon, ZoneIcon } from './FeatureIcons';
+import { Eyebrow, HudFrame } from './Cosmos';
+import { useT } from '@/shared/i18n';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 const OrbitScene = lazy(() => import('@/scenes/orbit/OrbitScene'));
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
+const steps = [1, 2, 3, 4].map((i) => ({ n: `0${i}`, title: `landing.st${i}`, text: `landing.st${i}Text` }));
+
 const cards = [
-  { Icon: CompareIcon, to: '/workspace?from=2025-06-10&to=2025-08-05&run=1', title: 'Два снимка на одном месте', text: 'Шторка «До / После» и режим мигания показывают, что изменилось, без ручного сопоставления.' },
-  { Icon: ZoneIcon, to: '/workspace?from=2025-06-10&to=2025-08-05&run=1', title: 'Участок для проверки', text: 'Среднее по территории скрывает локальные проблемы. UZSPACE выделяет участок и называет число, на которое он просел.' },
-  { Icon: NormIcon, to: '/plots?plot=plot-6&tab=norm', title: 'Своя норма у каждого участка', text: 'Скудное, но здоровое для своей почвы пастбище не попадает в «плохие», а тихая деградация густого участка не остаётся незамеченной.' },
-  { Icon: CauseIcon, to: '/plots?plot=plot-1&tab=cause', title: 'Засуха или человек', text: 'Вывод с доказательствами: погода, соседи, резкость спада, граница участка, нагрузка выпаса. С уровнем уверенности.' },
-  { Icon: RecoveryIcon, to: '/plots?plot=plot-5&tab=recovery', title: 'Сработала ли мера', text: 'Сравнение с участками без мер отделяет эффект восстановления от погоды: получилось, частично или нет.' },
-  { Icon: PriorityIcon, to: '/plots', title: 'Куда направить деньги', text: 'Очередь участков и бюджет: вкладываем туда, где вложение вернётся, и не тратим деньги на засуху.' },
+  { Icon: CompareIcon, to: '/workspace?from=2025-06-10&to=2025-08-05&run=1', k: 'landing.m1' },
+  { Icon: ZoneIcon, to: '/workspace?from=2025-06-10&to=2025-08-05&run=1', k: 'landing.m2' },
+  { Icon: NormIcon, to: '/plots?plot=plot-6&tab=norm', k: 'landing.m3' },
+  { Icon: CauseIcon, to: '/plots?plot=plot-1&tab=cause', k: 'landing.m4' },
+  { Icon: RecoveryIcon, to: '/plots?plot=plot-5&tab=recovery', k: 'landing.m5' },
+  { Icon: PriorityIcon, to: '/plots', k: 'landing.m6' },
 ];
 
 export default function LandingPage() {
   usePageTitle();
+  const { t, locale } = useT();
   const nav = useNavigate();
-  const quality = useWorkspace((s) => s.quality);
   const root = useRef<HTMLDivElement>(null);
   const wrap = useRef<HTMLDivElement>(null);
   const hero = useRef<HTMLDivElement>(null);
   const veil = useRef<HTMLDivElement>(null);
   const ctl = useMemo(createCtl, []);
-  const [lowFps, setLowFps] = useState(false);
   const [busy, setBusy] = useState(false);
   const [sceneReady, setSceneReady] = useState(false);
-  const noMotion = typeof window !== 'undefined' && reduced();
-  const use3d = quality !== '2d' && hasWebGL() && !noMotion && !(quality === 'auto' && lowFps);
+  const use3d = hasWebGL();
 
 
   useGSAP(() => {
@@ -54,6 +54,12 @@ export default function LandingPage() {
       ScrollTrigger.create({ trigger: wrap.current, start: 'top top', end: 'bottom bottom', scrub: 0.7, onUpdate: (self) => { ctl.scroll = self.progress; } });
       gsap.to(hero.current, { opacity: 0, y: -70, ease: 'none', scrollTrigger: { trigger: wrap.current, start: 'top top', end: '32% top', scrub: true } });
       gsap.from('[data-card]', { opacity: 0, y: 36, duration: 0.7, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '[data-cards]', start: 'top 82%' } });
+      gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
+        gsap.to(el, { y: () => parseFloat(el.dataset.parallax ?? '0') * 3, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
+      });
+      gsap.from('[data-step]', { opacity: 0, y: 28, duration: 0.7, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-steps]', start: 'top 82%' } });
+      gsap.from('[data-step-line]', { scaleX: 0, transformOrigin: 'left center', duration: 1.4, ease: 'power2.out', scrollTrigger: { trigger: '[data-steps]', start: 'top 82%' } });
+      gsap.from('[data-cta]', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '[data-cta-wrap]', start: 'top 80%' } });
       gsap.from('[data-demo]', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-demo-wrap]', start: 'top 78%' } });
     });
     return () => mm.revert();
@@ -75,100 +81,140 @@ export default function LandingPage() {
     }
   };
 
+  ctl.onSelect = start;
   const setLabel = (el: HTMLDivElement | null) => { ctl.labels.tashkent = el; };
 
   return (
-    <div ref={root} className="bg-[#04070d] text-[#f1f5f9]">
+    <div ref={root} className="bg-[#1C3334] text-[#f1f5f9]">
       <div ref={wrap} className="relative h-[185vh]">
         <div className="sticky top-0 h-dvh overflow-hidden">
           {/* Сцена */}
           <div className="absolute inset-0">
             {use3d ? (
-              <ErrorBoundary fallback={() => <HeroFallback animated />}>
-                <Suspense fallback={<HeroFallback animated />}>
-                  <OrbitScene ctl={ctl} onLowFps={() => setLowFps(true)} onReady={() => setSceneReady(true)} />
+              <ErrorBoundary fallback={() => null}>
+                <Suspense fallback={null}>
+                  <OrbitScene key={locale} ctl={ctl} lite={false} onReady={() => setSceneReady(true)} />
                 </Suspense>
               </ErrorBoundary>
-            ) : <HeroFallback animated={!noMotion} />}
+            ) : null}
           </div>
-          <div aria-hidden className="orbital-grid pointer-events-none absolute inset-0" />
-          <div className="pointer-events-none absolute inset-y-0 left-0 w-[min(70%,820px)] bg-gradient-to-r from-[#04070d]/85 via-[#04070d]/40 to-transparent max-md:hidden" aria-hidden />
-          <div className="pointer-events-none absolute inset-x-0 top-0 h-[62%] bg-gradient-to-b from-[#04070d]/90 via-[#04070d]/55 to-transparent md:hidden" aria-hidden />
+          <div className="pointer-events-none absolute inset-y-0 left-0 w-[min(70%,820px)] bg-gradient-to-r from-[#1C3334]/85 via-[#1C3334]/40 to-transparent max-md:hidden" aria-hidden />
+          <div className="pointer-events-none absolute inset-x-0 top-0 h-[62%] bg-gradient-to-b from-[#1C3334]/90 via-[#1C3334]/55 to-transparent md:hidden" aria-hidden />
 
           {/* Подписи маяков (позиции обновляет сцена) */}
           {use3d && (
-            <div ref={setLabel} aria-hidden className="pointer-events-none absolute top-0 left-0 z-10 whitespace-nowrap rounded-sm bg-[#04070d]/70 px-2.5 py-1 opacity-0">
-              <span className="block text-[13px] font-semibold text-white">Ташкент</span>
-              <span className="block text-[11px] text-slate-300">демонстрационная территория</span>
+            <div ref={setLabel} aria-hidden className="pointer-events-none absolute top-0 left-0 z-10 whitespace-nowrap rounded-sm bg-[#1C3334]/70 px-2.5 py-1 opacity-0">
+              <span className="block text-[13px] font-semibold text-white">{t('landing.targetName')}</span>
+              <span className="block text-[11px] text-fg-2">{t('landing.targetSub')}</span>
             </div>
           )}
 
           {/* Шапка */}
           <header data-intro className="absolute inset-x-0 top-0 z-20 flex flex-wrap items-center gap-x-6 gap-y-2 px-5 py-4 md:px-10">
             <Logo />
-            <div className="ml-auto flex items-center gap-4 text-sm text-slate-300">
-              <Badge tone="demo">Демонстрационные данные</Badge>
-              <Link to="/about" className="whitespace-nowrap hover:text-white max-sm:hidden">О проекте</Link>
+            <div className="ml-auto flex items-center gap-4 text-sm text-fg-2">
+              <Badge tone="demo">{t('common.demoData')}</Badge>
+              <Link to="/about" className="whitespace-nowrap hover:text-white max-sm:hidden">{t('common.navAbout')}</Link>
               <SettingsMenu />
             </div>
           </header>
 
           {/* Текст первого экрана */}
-          <main id="main" ref={hero} className="relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col px-5 pt-24 md:px-10 lg:pt-28">
-            <div className="max-w-xl space-y-5 sm:space-y-6">
-              <h1 data-intro className="text-[clamp(2.2rem,5.2vw,4.1rem)] leading-[1.06] font-semibold tracking-[-0.03em]">Спутниковый контроль растительности по участкам</h1>
-              <p data-intro className="max-w-lg text-base leading-relaxed text-slate-300 lg:text-lg">Сравните снимки территории за две даты. UZSPACE покажет, где индекс упал, даже если в среднем он вырос.</p>
+          <main id="main" ref={hero} className="pointer-events-none relative z-10 mx-auto flex h-full w-full max-w-7xl flex-col px-5 pt-24 md:px-10 lg:pt-28">
+            <div className="pointer-events-auto max-w-xl space-y-5 sm:space-y-6">
+              <h1 data-intro className="text-[clamp(2.2rem,5.2vw,4.1rem)] leading-[1.06] font-semibold tracking-[-0.03em]">{t('landing.h1')}</h1>
+              <p data-intro className="max-w-lg text-base leading-relaxed text-fg-2 lg:text-lg">{t('landing.lead')}</p>
               <div data-intro className="flex flex-wrap items-center gap-x-5 gap-y-3 pt-1">
-                <button onClick={start} disabled={busy} className="group inline-flex cursor-pointer items-center gap-3 rounded-xl bg-white px-8 py-3.5 text-sm font-semibold text-[#04070d] transition-[background-color,transform] duration-150 hover:bg-slate-100 active:scale-[0.97] disabled:opacity-70 sm:px-9 sm:text-base">
-                  <span aria-hidden className="size-2 rounded-full bg-[#dc2626] transition-transform duration-200 group-hover:scale-125" />
-                  Открыть рабочий экран
+                <button onClick={start} disabled={busy} className="group inline-flex cursor-pointer items-center gap-3 rounded-md bg-accent px-8 py-3.5 text-sm font-semibold text-bg-1 transition-[background-color,transform] duration-150 hover:bg-accent-lt active:scale-[0.97] disabled:opacity-70 sm:px-9 sm:text-base">
+                  <span aria-hidden className="size-2 rounded-full bg-[#1C3334] transition-transform duration-200 group-hover:scale-125" />
+                  {t('landing.cta')}
                   <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
                 </button>
-                <span aria-live="polite" className="text-xs text-slate-400">{use3d ? 'Перетащите спутник — луч следит за территорией' : 'Демонстрационная территория — окрестности Ташкента'}</span>
+                <span aria-live="polite" className="text-xs text-fg-3">{use3d ? t('landing.hintDrag') : t('landing.hintStatic')}</span>
               </div>
             </div>
           </main>
 
-          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-5 z-10 text-center text-xs text-slate-500">Прокрутите вниз</div>
-          {use3d && !sceneReady && <div aria-hidden className="pointer-events-none absolute inset-0 z-0 bg-[#04070d]" />}
-          <div ref={veil} aria-hidden className="pointer-events-none absolute inset-0 z-30 bg-[#0d130f] opacity-0" />
+          <div aria-hidden className="pointer-events-none absolute inset-x-0 bottom-5 z-10 text-center text-xs text-slate-500">{t('landing.scrollDown')}</div>
+          {use3d && !sceneReady && <div aria-hidden className="pointer-events-none absolute inset-0 z-0 bg-[#1C3334]" />}
+          <div ref={veil} aria-hidden className="pointer-events-none absolute inset-0 z-30 bg-[#2F4454] opacity-0" />
         </div>
       </div>
 
-      {/* Живой пример */}
-      <section className="relative z-20 border-t border-white/10 bg-[#04070d] py-20 sm:py-28">
-        <div data-demo-wrap className="mx-auto grid max-w-6xl items-center gap-12 px-5 md:px-10 lg:grid-cols-[1fr_minmax(0,min(52vh,500px))] lg:gap-20">
-          <div>
-            <h2 data-demo className="max-w-[16ch] text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em]">Среднее растёт. Один участок — нет.</h2>
-            <p data-demo className="mt-5 max-w-[46ch] text-lg leading-relaxed text-slate-300">Общий показатель по территории легко скрывает локальную проблему. Поэтому на карте участок выделен отдельно, а в выводе названо число, на которое он просел.</p>
-            <Link data-demo to="/about" className="mt-6 inline-block text-slate-300 underline decoration-white/25 underline-offset-4 transition-colors duration-150 hover:text-white">Как читать результат</Link>
-          </div>
-          <div data-demo><LiveCompare /></div>
-        </div>
-      </section>
+      <div className="relative">
+        
 
-      {/* Что покажет продукт */}
-      <section id="features" className="relative z-20 border-t border-white/10 bg-[#04070d] py-20 sm:py-24">
-        <div className="mx-auto max-w-6xl px-5 md:px-10">
-          <h2 className="max-w-[24ch] text-[clamp(1.6rem,3vw,2.3rem)] leading-tight font-semibold tracking-[-0.02em]">От «где изменилось» до «куда вложить деньги»</h2>
-          <div data-cards className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
-            {cards.map(({ Icon, to, title, text }) => (
-              <Link data-card key={title} to={to} className="group block rounded-2xl border border-white/10 bg-white/[0.03] p-6 transition-colors duration-200 hover:border-[#7cc4fa]/40">
-                <Icon />
-                <h3 className="mt-5 flex items-center gap-2 text-base font-semibold">{title}<ArrowRight aria-hidden className="size-4 -translate-x-1 text-slate-400 opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100" /></h3>
-                <p className="mt-2 text-sm leading-relaxed text-slate-400">{text}</p>
+        {/* Живой пример */}
+        <section className="relative z-10 border-t border-line py-20 sm:py-28">
+          <div data-demo-wrap className="mx-auto grid max-w-6xl items-center gap-12 px-5 md:px-10 lg:grid-cols-[1fr_minmax(0,min(52vh,520px))] lg:gap-20">
+            <div>
+              <div data-demo><Eyebrow n="01">{t('landing.s1')}</Eyebrow></div>
+              <h2 data-demo className="max-w-[16ch] text-[clamp(1.9rem,4vw,3rem)] leading-[1.08] font-semibold tracking-[-0.03em]">{t('landing.s1Title')}</h2>
+              <p data-demo className="mt-5 max-w-[46ch] text-lg leading-relaxed text-fg-2">{t('landing.s1Text')}</p>
+              <Link data-demo to="/about" className="mt-6 inline-flex items-center gap-2 text-accent underline decoration-accent/40 underline-offset-4 transition-colors duration-150 hover:text-white">{t('landing.s1Link')} <ArrowRight aria-hidden className="size-4" /></Link>
+            </div>
+            <div data-demo className="relative">
+              <HudFrame label={t('landing.frameLabel')} meta={t('landing.frameMeta')} className="relative border border-line bg-bg-1"><LiveCompare /></HudFrame>
+            </div>
+          </div>
+        </section>
+
+        {/* Как это работает */}
+        <section className="relative z-10 border-t border-line py-20 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 md:px-10">
+            <Eyebrow n="02">{t('landing.s2')}</Eyebrow>
+            <h2 className="max-w-[24ch] text-[clamp(1.6rem,3vw,2.3rem)] leading-tight font-semibold tracking-[-0.02em]">{t('landing.s2Title')}</h2>
+            <ol data-steps className="relative mt-12 grid gap-8 sm:grid-cols-2 lg:grid-cols-4 lg:gap-6">
+              <div aria-hidden data-step-line className="absolute top-[22px] right-0 left-0 hidden h-px bg-line-2 lg:block" />
+              {steps.map((st) => (
+                <li data-step key={st.n} className="relative">
+                  <div className="relative z-10 grid size-11 place-items-center rounded-full border border-accent bg-bg-1 text-sm text-accent ">{st.n}</div>
+                  <h3 className="mt-5 text-base font-semibold">{t(st.title)}</h3>
+                  <p className="mt-2 max-w-[28ch] text-sm leading-relaxed text-fg-3">{t(st.text)}</p>
+                </li>
+              ))}
+            </ol>
+          </div>
+        </section>
+
+        {/* Что покажет продукт */}
+        <section id="features" className="relative z-10 border-t border-line py-20 sm:py-24">
+          <div className="mx-auto max-w-6xl px-5 md:px-10">
+            <Eyebrow n="03">{t('landing.s3')}</Eyebrow>
+            <h2 className="max-w-[24ch] text-[clamp(1.6rem,3vw,2.3rem)] leading-tight font-semibold tracking-[-0.02em]">{t('landing.s3Title')}</h2>
+            <div data-cards className="mt-10 grid gap-5 sm:grid-cols-2 lg:grid-cols-3">
+              {cards.map(({ Icon, to, k }, i) => (
+                <Link data-card key={k} to={to} className="group block rounded-md border border-line bg-bg-1 p-6 transition-colors duration-150 hover:border-accent">
+                  <div className="flex items-start justify-between"><Icon /><span aria-hidden className="text-[11px] tracking-[0.2em] text-fg-3">0{i + 1}</span></div>
+                  <h3 className="mt-5 flex items-center gap-2 text-base font-semibold">{t(k)}<ArrowRight aria-hidden className="size-4 -translate-x-1 text-accent opacity-0 transition-[opacity,transform] duration-200 group-hover:translate-x-0 group-hover:opacity-100" /></h3>
+                  <p className="mt-2 text-sm leading-relaxed text-fg-3">{t(`${k}Text`)}</p>
+                </Link>
+              ))}
+            </div>
+          </div>
+        </section>
+
+        {/* Финальный призыв над горизонтом Земли */}
+        <section data-cta-wrap className="relative z-10 overflow-hidden border-t border-line py-24 sm:py-32">
+          <div className="relative z-10 mx-auto max-w-3xl px-5 text-center">
+            <div data-cta className="flex justify-center"><Eyebrow n="04">{t('landing.s4')}</Eyebrow></div>
+            <h2 data-cta className="text-[clamp(1.9rem,4.4vw,3.2rem)] leading-[1.08] font-semibold tracking-[-0.03em]">{t('landing.s4Title')}</h2>
+            <p data-cta className="mx-auto mt-5 max-w-[48ch] text-lg leading-relaxed text-fg-2">{t('landing.s4Text')}</p>
+            <div data-cta className="mt-8">
+              <Link to="/workspace?from=2025-06-10&to=2025-08-05&run=1" className="group inline-flex items-center gap-3 rounded-md bg-accent px-8 py-3.5 text-base font-semibold text-bg-1 transition-[background-color,transform] duration-150 hover:bg-accent-lt active:scale-[0.97]">
+                {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
               </Link>
-            ))}
+            </div>
           </div>
-        </div>
-      </section>
+        </section>
 
-      <footer className="relative z-20 border-t border-white/10 bg-[#03060a] py-8">
-        <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 text-xs text-slate-400 sm:flex-row md:px-10">
-          <div className="flex items-center gap-3"><Logo className="text-white" markClassName="size-6" /><span>прототип, все данные демонстрационные</span></div>
-          <div className="text-slate-400">Демонстрационная территория: окрестности Ташкента</div>
-        </div>
-      </footer>
+        <footer className="relative z-10 border-t border-line bg-bg-1 py-8">
+          <div className="mx-auto flex max-w-6xl flex-col items-center justify-between gap-3 px-5 text-xs text-fg-3 sm:flex-row md:px-10">
+            <div className="flex items-center gap-3"><Logo className="text-white" markClassName="size-6" /><span>{t('landing.footerNote')}</span></div>
+            <div className="text-fg-3">{t('landing.footerArea')}</div>
+          </div>
+        </footer>
+      </div>
     </div>
   );
 }
