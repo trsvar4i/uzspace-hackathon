@@ -85,8 +85,11 @@ export function makeRegionTexture(): THREE.CanvasTexture {
   // Узбекистан: заливка и светящийся контур
   const uz = countryFeatures.find((f) => f.properties.name === 'Uzbekistan');
   if (uz) {
-    ctx.globalAlpha = 0.28; ctx.fillStyle = P.accent; ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.fill('evenodd'); ctx.globalAlpha = 1;
-    ctx.save(); ctx.shadowBlur = 0; ctx.strokeStyle = P.accent; ctx.lineWidth = 8; ctx.lineJoin = 'round';
+    ctx.globalAlpha = 0.42; ctx.fillStyle = P.accent; ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.fill('evenodd'); ctx.globalAlpha = 1;
+    // Тёмная подложка контура: граница читается и на светлой пустыне, и на облаках
+    ctx.save(); ctx.strokeStyle = 'rgba(6,14,34,0.75)'; ctx.lineWidth = 16; ctx.lineJoin = 'round';
+    ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.stroke(); ctx.restore();
+    ctx.save(); ctx.shadowBlur = 0; ctx.strokeStyle = P.accent; ctx.lineWidth = 10; ctx.lineJoin = 'round';
     ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.stroke(); ctx.restore();
     ctx.strokeStyle = P.text; ctx.lineWidth = 5; ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.stroke();
   }

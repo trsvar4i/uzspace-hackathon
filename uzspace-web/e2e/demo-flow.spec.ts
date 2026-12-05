@@ -26,7 +26,7 @@ test('основной сценарий: даты → сравнение → с�
   await page.getByRole('switch', { name: 'Change layer' }).click();
   await page.getByRole('button', { name: 'Show the plot on the map' }).click();
   await expect(page.getByText('Plot 1: NDVI on the plot')).toBeVisible();
-  await expect(page.getByText('0,34', { exact: true })).toBeVisible({ timeout: 6000 });
+  await expect(page.getByText('0.34', { exact: true })).toBeVisible({ timeout: 6000 });
   await page.waitForTimeout(800);
   if (shots) await page.screenshot({ path: `${shots}/3-zone.png` });
   expect(errors).toEqual([]);
@@ -118,7 +118,7 @@ test('главная: нет выбора секторов, старт подл�
   await page.goto('/');
   await expect(page.getByRole('button', { name: 'Samarkand' })).toHaveCount(0);
   await expect(page.getByText('Active sector')).toHaveCount(0);
-  await page.getByRole('button', { name: /Открыть рабочий экран/ }).click();
+  await page.getByRole('button', { name: /Open workspace/ }).click();
   await expect(page).toHaveURL(/\/workspace(\?.*)?$/, { timeout: 15_000 });
 });
 
@@ -127,7 +127,7 @@ test('главная: запасной вариант без 3D работает
   await page.goto('/');
   await expect(page.getByRole('heading', { level: 1 })).toBeVisible();
   await expect(page.locator('canvas[data-engine*="three"]')).toHaveCount(0);
-  await page.getByRole('button', { name: /Открыть рабочий экран/ }).click();
+  await page.getByRole('button', { name: /Open workspace/ }).click();
   await expect(page).toHaveURL(/\/workspace(\?.*)?$/, { timeout: 8000 });
 });
 

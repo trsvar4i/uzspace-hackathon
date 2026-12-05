@@ -2,18 +2,49 @@ import { currentTier } from '@/shared/lib/device';
 import { P } from '@/shared/lib/palette';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
+import type { GLTF } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import * as THREE from 'three';
 import { BEACONS, CENTER, EARTH_R, REGION, basisAt, llToVec, type BeaconId } from './geo';
 import { EARTH_C, LIGHT_DIR, MAP_TARGET, type OrbitCtl } from './ctl';
 import { makeRegionTexture } from './world';
 import { globeVertex, cloudFragment, atmosphereFragment } from './earthShaders';
-import color4k from '../../assets/orbit/earth-color-4096.webp';
-import color2k from '../../assets/orbit/earth-color-2048.webp';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import earthUrl from '../../assets/orbit/earth.glb?url';
 import surfaceUrl from '../../assets/orbit/earth-surface-2048.webp';
 import cloudsUrl from '../../assets/orbit/earth-clouds-2048.webp';
 
 // Загрузка текстур стартует вместе с чанком сцены, параллельно инициализации WebGL
-if (currentTier() !== 'none') useLoader.preload(THREE.TextureLoader, [currentTier() === 'high' ? color4k : color2k, surfaceUrl, cloudsUrl]);
+if (currentTier() !== 'none') {
+  useLoader.preload(GLTFLoader, earthUrl);
+  useLoader.preload(THREE.TextureLoader, [surfaceUrl, cloudsUrl]);
+}
+
+/**
+ * Модель Земли (timeworx-world-4045.glb, оптимизирована scripts/optimize-earth-glb.py): сфера с равнопромежуточной текстурой,
+ * долгота 0° на +X, долгота 90°E на −Z. Приводим к радиусу сцены и поворачиваем в систему llToVec (0° → +Z, 90°E → +X),
+ * в которой посчитаны маяки, карта региона и облака.
+ */
+function prepareEarth(gltf: GLTF, lite: boolean) {
+  let mesh: THREE.Mesh | undefined;
+  gltf.scene.updateMatrixWorld(true);
+  gltf.scene.traverse((o) => { if (!mesh && o instanceof THREE.Mesh) mesh = o; });
+  if (!mesh) throw new Error('earth.glb has no mesh');
+  const geometry = mesh.geometry.clone();
+  geometry.applyMatrix4(mesh.matrixWorld);
+  geometry.computeBoundingSphere();
+  const k = EARTH_R / geometry.boundingSphere!.radius;
+  geometry.applyMatrix4(new THREE.Matrix4().makeRotationY(-Math.PI / 2).multiply(new THREE.Matrix4().makeScale(k, k, k)));
+  geometry.computeBoundingSphere();
+  const source = (mesh.material as THREE.MeshStandardMaterial).map!;
+  let map: THREE.Texture = source;
+  if (lite && source.image) {
+    // Слабые устройства: 2048 вместо 4096
+    const c = document.createElement('canvas'); c.width = 2048; c.height = 1024;
+    c.getContext('2d')!.drawImage(source.image as CanvasImageSource, 0, 0, 2048, 1024);
+    map = new THREE.CanvasTexture(c); map.flipY = false;
+  }
+  return { geometry, map };
+}
 
 /** Поворот Земли: центр карты региона оказывается в нужной точке кадра, север — вверх. */
 function earthQuaternion(): THREE.Quaternion {
@@ -110,11 +141,9 @@ function Beacon({ id, ctl }: { id: BeaconId; ctl: OrbitCtl }) {
 export function Earth({ ctl, lite = false }: { ctl: OrbitCtl; lite?: boolean }) {
   const { gl } = useThree();
   // Choose once: automatic FPS changes must not suspend the scene or reload 8K assets.
-  const [color, surface, clouds] = useLoader(THREE.TextureLoader, [
-    lite ? color2k : color4k,
-    surfaceUrl,
-    cloudsUrl,
-  ]);
+  const gltf = useLoader(GLTFLoader, earthUrl);
+  const [surface, clouds] = useLoader(THREE.TextureLoader, [surfaceUrl, cloudsUrl]);
+  const { geometry: globe, map: color } = useMemo(() => prepareEarth(gltf, lite), [gltf, lite]);
   const quat = useMemo(earthQuaternion, []);
   const inverse = useMemo(() => quat.clone().invert(), [quat]);
   const group = useRef<THREE.Group>(null);
@@ -132,6 +161,7 @@ export function Earth({ ctl, lite = false }: { ctl: OrbitCtl; lite?: boolean }) 
   );
   const material = useMemo(() => {
     color.colorSpace = THREE.SRGBColorSpace;
+    surface.flipY = false; // UV модели в системе glTF (v от верхнего края), как у карты цвета
     for (const tex of [color, surface, clouds]) {
       tex.wrapS = THREE.RepeatWrapping;
       tex.anisotropy = Math.min(4, gl.capabilities.getMaxAnisotropy());
@@ -176,8 +206,9 @@ export function Earth({ ctl, lite = false }: { ctl: OrbitCtl; lite?: boolean }) 
     () => () => {
       region.dispose();
       material.dispose();
+      globe.dispose();
     },
-    [region, material],
+    [region, material, globe],
   );
   useFrame(({ clock, camera }) => {
     uniforms.uDrift.value = clock.elapsedTime * 0.000012;
@@ -198,7 +229,7 @@ export function Earth({ ctl, lite = false }: { ctl: OrbitCtl; lite?: boolean }) 
           v = j / SY;
         const lon = REGION.lonW + (REGION.lonE - REGION.lonW) * u,
           lat = REGION.latN - (REGION.latN - REGION.latS) * v;
-        const p = llToVec(lat, lon, EARTH_R * 1.0015);
+        const p = llToVec(lat, lon, EARTH_R * 1.003);
         pos.push(p.x, p.y, p.z);
         uv.push(u, 1 - v);
       }
@@ -217,14 +248,11 @@ export function Earth({ ctl, lite = false }: { ctl: OrbitCtl; lite?: boolean }) 
   useEffect(() => () => patch.dispose(), [patch]);
   return (
     <group ref={group} position={EARTH_C} quaternion={quat}>
-      <mesh material={material}>
-        {/* phiStart aligns the equirectangular NASA map with llToVec and the regional overlay. */}
-        <sphereGeometry args={[EARTH_R, lite ? 64 : 96, lite ? 32 : 48, -Math.PI / 2]} />
-      </mesh>
+      <mesh geometry={globe} material={material} />
       <mesh geometry={patch} renderOrder={1}>
         <meshBasicMaterial
           map={region}
-          opacity={0.55}
+          opacity={0.9}
           transparent
           depthWrite={false}
           toneMapped={false}

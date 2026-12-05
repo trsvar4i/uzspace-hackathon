@@ -84,6 +84,9 @@ test.describe('Связность и выгрузка', () => {
     await page.goto('/');
     await expect(page.getByRole('tab')).toHaveCount(6);
     await page.getByRole('tab', { name: /Did the measure work/ }).click();
+    // Секция модулей привязана к прокрутке: ждём, пока страница доедет до выбранного шага
+    await page.waitForTimeout(2000);
+    await expect(page.getByRole('tab', { name: /Did the measure work/ })).toHaveAttribute('aria-selected', 'true');
     await page.getByRole('link', { name: 'Open the Plots page' }).click();
     await expect(page).toHaveURL(/\/plots\?plot=plot-5&tab=recovery/);
     await expect(page.getByRole('heading', { level: 3, name: 'It worked', exact: true })).toBeVisible();

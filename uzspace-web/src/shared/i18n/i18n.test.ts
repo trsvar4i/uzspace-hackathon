@@ -15,7 +15,8 @@ function walk(dir: string, out: string[] = []): string[] {
   return out;
 }
 const SRC = join(__dirname, '..', '..');
-const files = walk(SRC).filter((f) => !f.includes('/i18n/') && !/\.test\./.test(f));
+const posix = (f: string) => f.replaceAll('\\', '/');
+const files = walk(SRC).filter((f) => !posix(f).includes('/i18n/') && !/\.test\./.test(f));
 
 describe('каталоги переводов', () => {
   it('русский каталог содержит те же ключи, что английский', () => {
@@ -31,19 +32,19 @@ describe('каталоги переводов', () => {
     const missing: string[] = [];
     for (const f of files) {
       const s = readFileSync(f, 'utf8');
-      for (const m of s.matchAll(/\b(?:t|tt|tr|tn)\(\s*'([a-z]+\.[A-Za-z0-9_]+)'/g)) if (!(m[1] in en) && !(`${m[1]}.other` in en)) missing.push(`${f.replace(SRC, 'src')}: ${m[1]}`);
+      for (const m of s.matchAll(/\b(?:t|tt|tr|tn)\(\s*'([a-z]+\.[A-Za-z0-9_]+)'/g)) if (!(m[1] in en) && !(`${m[1]}.other` in en)) missing.push(`${posix(f).replace(posix(SRC), 'src')}: ${m[1]}`);
     }
     expect(missing).toEqual([]);
   });
   it('в коде интерфейса нет собственных русских строк', () => {
     const found: string[] = [];
     for (const f of files) {
-      if (f.includes('/mocks/')) continue;
-      readFileSync(f, 'utf8').split('\n').forEach((line, i) => {
+      if (posix(f).includes('/mocks/')) continue;
+      readFileSync(f, 'utf8').split(/\r?\n/).forEach((line, i) => {
         const t = line.trim();
         if (t.startsWith('//') || t.startsWith('/*') || t.startsWith('*')) return;
         const code = line.replace(/\/\*.*?\*\//g, '').replace(/\s\/\/.*$/, '');
-        if (/[А-Яа-яЁё]/.test(code) && !code.includes("'Русский'")) found.push(`${f.replace(SRC, 'src')}:${i + 1}`);
+        if (/[А-Яа-яЁё]/.test(code) && !code.includes("'Русский'")) found.push(`${posix(f).replace(posix(SRC), 'src')}:${i + 1}`);
       });
     }
     expect(found).toEqual([]);
