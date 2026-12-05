@@ -6,8 +6,11 @@ import { EARTH_C, LIGHT_DIR, MAP_TARGET, type OrbitCtl } from './ctl';
 import { makeRegionTexture } from './world';
 import { globeVertex, cloudFragment, atmosphereFragment } from './earthShaders';
 import color4k from '../../assets/orbit/earth-color-4096.webp';
-import surfaceUrl from '../../assets/orbit/earth-surface-4096.webp';
-import cloudsUrl from '../../assets/orbit/earth-clouds-4096.webp';
+import surfaceUrl from '../../assets/orbit/earth-surface-2048.webp';
+import cloudsUrl from '../../assets/orbit/earth-clouds-2048.webp';
+
+// Загрузка текстур стартует вместе с чанком сцены, параллельно инициализации WebGL
+useLoader.preload(THREE.TextureLoader, [color4k, surfaceUrl, cloudsUrl]);
 
 /** Поворот Земли: центр карты региона оказывается в нужной точке кадра, север — вверх. */
 function earthQuaternion(): THREE.Quaternion {

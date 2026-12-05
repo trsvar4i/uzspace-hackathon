@@ -43,8 +43,8 @@
   ],
   "zones": [],
   "assets": {
-    "before": "/demo/ndvi-2025-05-14.png",
-    "after": "/demo/ndvi-2025-06-10.png",
+    "before": "/demo/ndvi-2025-05-14.webp",
+    "after": "/demo/ndvi-2025-06-10.webp",
     "change": "/demo/change-2025-05-14_2025-06-10.png"
   },
   "bbox": [

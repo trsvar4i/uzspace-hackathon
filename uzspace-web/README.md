@@ -58,6 +58,21 @@ UI-переходы до 300 мс; `prefers-reduced-motion` уважается (
 Для реальных данных приведите ответ к схемам `entities/*/dto.ts`. Для 3D нужна 8-битная карта NDVI на дату
 (`dates[].data`: значение = (NDVI + 0,1) × 255).
 
+## Подключение к бэкенду (UzSpace API)
+Контракт — `openapi.yaml` (Go API + ML worker). Клиент: `src/shared/api/backend.ts` (единый разбор ошибок `{error:{code,message}}`),
+сущность `src/entities/loss` (Zod-схемы, адаптеры, запросы, хуки TanStack Query).
+
+```bash
+VITE_PROXY_TARGET=http://localhost:8080 npm run dev   # /api и /layers проксируются на бэкенд, CORS не нужен
+```
+Хуки: `useHealth`, `useAois`/`useCreateAoi`, `useStartAnalysis` → `useJob` (опрос статуса, анализ идёт 10–25 минут) →
+`useAnalysisResult`, `useMonitors`/`useCreateMonitor`, `useAlerts`/`useMarkAlertRead`, `useTimeseries`.
+`POST /analyses` возвращает 200 (готовый результат из кэша) или 202 (задача в очереди) — это `StartedAnalysis`.
+Растровые слои приходят путями `/layers/...`, их отдаёт тот же прокси.
+
+Важно: экраны рабочей области и участков пока работают на прежнем демо-API `/api/v1` (территория, даты, NDVI-пары),
+у бэкенда таких методов нет. Экраны под область интереса, анализ потерь леса, мониторинги и тревоги надо строить поверх хуков выше.
+
 ## Работа без интернета
 Шрифты, снимки, данные и 3D собраны локально, внешних запросов нет (проверяет e2e-тест).
 Запасной показ: «Настройки показа» → «Резервное сравнение» (картинки без карты и WebGL).

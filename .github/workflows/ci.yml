@@ -1,0 +1,17 @@
+name: ci
+on:
+  push: { branches: [main] }
+  pull_request:
+
+jobs:
+  web:
+    runs-on: ubuntu-latest
+    defaults: { run: { working-directory: uzspace-web } }
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with: { node-version: 22, cache: npm, cache-dependency-path: uzspace-web/package-lock.json }
+      - run: npm ci --no-audit --no-fund
+      - run: npx tsc -b
+      - run: npm test
+      - run: npm run build

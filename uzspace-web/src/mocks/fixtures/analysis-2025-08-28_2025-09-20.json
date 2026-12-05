@@ -220,8 +220,8 @@
     }
   ],
   "assets": {
-    "before": "/demo/ndvi-2025-08-28.png",
-    "after": "/demo/ndvi-2025-09-20.png",
+    "before": "/demo/ndvi-2025-08-28.webp",
+    "after": "/demo/ndvi-2025-09-20.webp",
     "change": "/demo/change-2025-08-28_2025-09-20.png"
   },
   "bbox": [

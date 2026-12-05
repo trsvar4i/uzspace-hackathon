@@ -20,11 +20,11 @@ export function HudFrame({ label, meta, children, className }: { label: string; 
 }
 
 /** Подзаголовок секции: номер и название раздела. */
-export function Eyebrow({ n, children }: { n: string; children: ReactNode }) {
+export function Eyebrow({ n, children, className }: { n: string; children: ReactNode; className?: string }) {
   return (
-    <div className="mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.18em] text-accent-lt uppercase">
-      <span aria-hidden className="h-px w-8 bg-accent" />
-      <span>{n}</span><span className="text-fg-3">/</span><span>{children}</span>
+    <div className={cn('mb-4 flex items-center gap-3 text-[11px] font-medium tracking-[0.18em] text-accent-lt uppercase', className)}>
+      <span aria-hidden className="h-px w-8 bg-current" />
+      <span>{n}</span><span aria-hidden>/</span><span>{children}</span>
     </div>
   );
 }

@@ -4,8 +4,8 @@ import * as THREE from 'three';
 import { RoundedBoxGeometry } from 'three/examples/jsm/geometries/RoundedBoxGeometry.js';
 import { louverTexture, missionPatchTexture } from './textures';
 import { makeDish, makeFasteners, makeHarness } from './satelliteGeometry';
-import foilSmallUrl from '../../assets/orbit/satellite-foil-surface-2048.webp';
-import cellsSmallUrl from '../../assets/orbit/satellite-cells-2048.webp';
+import foilSmallUrl from '../../assets/orbit/satellite-foil-surface-1024.webp';
+import cellsSmallUrl from '../../assets/orbit/satellite-cells-1024.webp';
 import type { OrbitCtl } from './ctl';
 
 const SAT_Z = -1.2;

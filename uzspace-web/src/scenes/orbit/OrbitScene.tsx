@@ -31,22 +31,32 @@ const LABEL_IDS: BeaconId[] = ['tashkent'];
 // Подписи разнесены, чтобы не накладывались: справа, слева и справа-выше
 const LABEL_SHIFT: Record<BeaconId, string> = { tashkent: 'translate(14px, -70%)' };
 
+/** Монтируется только после загрузки Земли (в одной границе Suspense с ней). */
+function Ready({ onReady }: { onReady?: () => void }) {
+  useEffect(() => { onReady?.(); }, [onReady]);
+  return null;
+}
+
 /** Камера: лёгкий параллакс от мыши, наклон к карте при прокрутке и подлёт к Ташкенту. */
 function Rig({ ctl, onLowFps }: { ctl: OrbitCtl; onLowFps?: () => void }) {
   const sm = useRef({ x: 0, y: 0 });
   const look = useRef(new THREE.Vector3());
   const pos = useRef(new THREE.Vector3());
   const tmp = useRef(new THREE.Vector3());
-  const fps = useRef({ n: 0, t: 0, done: false });
+  const fps = useRef({ n: 0, t: 0 });
+  const setDpr = useThree((st) => st.setDpr);
 
   useFrame(({ camera, size }, dt) => {
     const c = camera as THREE.PerspectiveCamera;
     const f = fps.current;
     f.n += 1;
     f.t += dt;
-    if (!f.done && f.n >= 150) {
-      f.done = true;
-      if (f.n / f.t < 24) onLowFps?.();
+    // Адаптивное разрешение: если кадры идут медленно, снижаем плотность пикселей (сцена остаётся той же)
+    if (f.n >= 90) {
+      const rate = f.n / f.t;
+      if (rate < 45) setDpr(1);
+      f.n = 0; f.t = 0;
+      if (rate < 24) onLowFps?.();
     }
 
     sm.current.x += (ctl.pointer.x - sm.current.x) * Math.min(1, dt * 2.5);
@@ -134,7 +144,6 @@ export default function OrbitScene({
         gl.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
         /* даём браузеру восстановить контекст вместо падения сцены */ scene.background =
           new THREE.Color('#050b13');
-        onReady?.();
       }}
       aria-hidden
     >
@@ -161,6 +170,7 @@ export default function OrbitScene({
       <Moon />
       <Suspense fallback={null}>
         <Earth ctl={ctl} lite={lite} />
+        <Ready onReady={onReady} />
       </Suspense>
       <Beam ctl={ctl} />
       <Suspense fallback={null}>
