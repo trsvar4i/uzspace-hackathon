@@ -133,9 +133,7 @@ h1, h2 { text-wrap: balance; }
 
 /* Лендинг: смена модулей, прогресс автопереключения, спутник на орбите */
 @keyframes module-in { from { opacity: 0; transform: translateY(12px); } to { opacity: 1; transform: none; } }
-@keyframes mod-progress { from { transform: scaleX(0); } to { transform: scaleX(1); } }
 @keyframes orbit-spin { to { transform: rotate(360deg); } }
 .module-in { animation: module-in 0.45s var(--ease-out); }
-.mod-progress { animation: mod-progress 6s linear forwards; }
 .orbit-spin { animation: orbit-spin 28s linear infinite; }
 .orbit-spin-rev { animation: orbit-spin 44s linear infinite reverse; }

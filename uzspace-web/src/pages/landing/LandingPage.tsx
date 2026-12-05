@@ -72,7 +72,9 @@ export default function LandingPage() {
   const ctl = useMemo(createCtl, []);
   const [busy, setBusy] = useState(false);
   const [mod, setMod] = useState(0);
-  const [paused, setPaused] = useState(false);
+  const modWrap = useRef<HTMLDivElement>(null);
+  const modRail = useRef<HTMLSpanElement>(null);
+  const pinned = typeof window !== 'undefined' && !reduced();
   const ModIcon = cards[mod].Icon;
   const [sceneReady, setSceneReady] = useState(false);
   const use3d = hasWebGL();
@@ -105,6 +107,14 @@ export default function LandingPage() {
       gsap.from('[data-step]', { opacity: 0, y: 28, duration: 0.7, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-steps]', start: 'top 82%' } });
       gsap.from('[data-step-num]', { x: -30, opacity: 0, duration: 0.8, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-steps]', start: 'top 82%' } });
       gsap.from('[data-cta]', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '[data-cta-wrap]', start: 'top 80%' } });
+      // Модули листаются прокруткой: пока экран закреплён, активный модуль меняется с прогрессом; после шестого страница идёт дальше
+      ScrollTrigger.create({
+        trigger: modWrap.current, start: 'top top', end: 'bottom bottom',
+        onUpdate: (self) => {
+          setMod(Math.min(cards.length - 1, Math.floor(self.progress * cards.length)));
+          if (modRail.current) modRail.current.style.transform = `scaleY(${self.progress})`;
+        },
+      });
       gsap.from('[data-demo]', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-demo-wrap]', start: 'top 78%' } });
     });
     return () => mm.revert();
@@ -127,12 +137,15 @@ export default function LandingPage() {
     return () => { window.cancelIdleCallback?.(id as number); };
   }, [sceneReady, use3d]);
 
-  // Модули листаются сами каждые 6 секунд, пока пользователь не взял управление
-  useEffect(() => {
-    if (paused || reduced()) return;
-    const id = window.setTimeout(() => setMod((m) => (m + 1) % cards.length), 6000);
-    return () => window.clearTimeout(id);
-  }, [mod, paused]);
+  /** Клик по модулю прокручивает страницу к его шагу (при закреплённом экране) или просто выбирает его. */
+  const goToModule = (i: number) => {
+    setMod(i);
+    const el = modWrap.current;
+    if (!pinned || !el) return;
+    const top = el.getBoundingClientRect().top + window.scrollY;
+    const range = el.offsetHeight - window.innerHeight;
+    window.scrollTo({ top: top + ((i + 0.5) / cards.length) * range, behavior: 'smooth' });
+  };
 
   const start = () => {
     if (busy) return;
@@ -259,31 +272,35 @@ export default function LandingPage() {
         </section>
 
         {/* Что покажет продукт: мозаика разных по размеру плиток */}
-        <section id="features" className="relative z-10 bg-bg-2 py-20 sm:py-28">
-          <div className="mx-auto max-w-6xl px-5 md:px-10">
-            <Eyebrow n="03">{t('landing.s3')}</Eyebrow>
-            <h2 className="max-w-[24ch] text-[clamp(1.7rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-[-0.02em]">{t('landing.s3Title')}</h2>
-            <div data-cards role="tablist" aria-orientation="vertical" className="mt-10 grid gap-6 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10" onMouseEnter={() => setPaused(true)} onMouseLeave={() => setPaused(false)}>
-              <div className="flex flex-col gap-2">
-                {cards.map(({ k }, i) => (
-                  <button key={k} data-card role="tab" id={`mod-tab-${i}`} aria-selected={mod === i} aria-controls="mod-panel" onClick={() => { setMod(i); setPaused(true); }}
-                    className={`group relative flex cursor-pointer items-center gap-4 overflow-hidden rounded-lg border p-4 text-left transition-colors duration-200 ${mod === i ? 'border-accent bg-bg' : 'border-transparent hover:border-extra/50 hover:bg-bg/50'}`}>
-                    <span className={`text-sm tabular-nums transition-colors ${mod === i ? 'text-accent' : 'text-fg-3'}`}>0{i + 1}</span>
-                    <span className={`text-[15px] font-semibold transition-colors ${mod === i ? 'text-text' : 'text-fg-2'}`}>{t(k)}</span>
-                    {mod === i && !paused && <span aria-hidden key={`bar${mod}`} className="mod-progress absolute inset-x-0 bottom-0 h-0.5 origin-left bg-accent" />}
-                  </button>
-                ))}
-              </div>
-              <div id="mod-panel" role="tabpanel" aria-labelledby={`mod-tab-${mod}`} className="relative flex min-h-80 flex-col justify-between overflow-hidden rounded-lg border border-extra/40 bg-bg p-6 sm:p-8">
-                <span aria-hidden className="absolute -top-6 right-4 text-[9rem] leading-none font-semibold tracking-[-0.06em] text-extra/15 select-none">0{mod + 1}</span>
-                <div key={mod} className="module-in relative">
-                  <div className="origin-top-left scale-[1.9] pb-14"><ModIcon /></div>
-                  <h3 className="mt-6 text-2xl font-semibold tracking-[-0.02em]">{t(cards[mod].k)}</h3>
-                  <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-fg-2">{t(`${cards[mod].k}Text`)}</p>
+        <section id="features" className="relative z-10 bg-bg-2">
+          <div ref={modWrap} style={pinned ? { height: `${cards.length * 55 + 45}vh` } : undefined}>
+            <div className={pinned ? 'sticky top-0 flex h-dvh items-center py-16' : 'py-20 sm:py-28'}>
+              <div className="mx-auto w-full max-w-6xl px-5 md:px-10">
+                <Eyebrow n="03">{t('landing.s3')}</Eyebrow>
+                <h2 className="max-w-[24ch] text-[clamp(1.7rem,3.2vw,2.5rem)] leading-tight font-semibold tracking-[-0.02em]">{t('landing.s3Title')}</h2>
+                <div data-cards role="tablist" aria-orientation="vertical" className="mt-8 grid gap-5 lg:mt-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-10">
+                  <div className="relative flex gap-2 lg:flex-col">
+                    {pinned && <span aria-hidden className="absolute top-0 -left-4 hidden h-full w-px bg-extra/30 lg:block"><span ref={modRail} className="block h-full origin-top scale-y-0 bg-accent" /></span>}
+                    {cards.map(({ k }, i) => (
+                      <button key={k} data-card role="tab" id={`mod-tab-${i}`} aria-selected={mod === i} aria-controls="mod-panel" aria-label={t(k)} onClick={() => goToModule(i)}
+                        className={`flex flex-1 cursor-pointer items-center justify-center gap-4 rounded-lg border p-3 text-left transition-colors duration-200 lg:flex-none lg:justify-start lg:p-4 ${mod === i ? 'border-accent bg-bg' : 'border-transparent hover:border-extra/50 hover:bg-bg/50'}`}>
+                        <span className={`text-sm tabular-nums transition-colors ${mod === i ? 'text-accent' : 'text-fg-3'}`}>0{i + 1}</span>
+                        <span className={`hidden text-[15px] font-semibold transition-colors lg:inline ${mod === i ? 'text-text' : 'text-fg-2'}`}>{t(k)}</span>
+                      </button>
+                    ))}
+                  </div>
+                  <div id="mod-panel" role="tabpanel" aria-labelledby={`mod-tab-${mod}`} className="relative flex min-h-72 flex-col justify-between overflow-hidden rounded-lg border border-extra/40 bg-bg p-6 sm:p-8">
+                    <span aria-hidden className="absolute -top-6 right-4 text-[9rem] leading-none font-semibold tracking-[-0.06em] text-extra/15 select-none">0{mod + 1}</span>
+                    <div key={mod} className="module-in relative">
+                      <div className="origin-top-left scale-[1.9] pb-14"><ModIcon /></div>
+                      <h3 className="mt-6 text-2xl font-semibold tracking-[-0.02em]">{t(cards[mod].k)}</h3>
+                      <p className="mt-3 max-w-[48ch] text-base leading-relaxed text-fg-2">{t(`${cards[mod].k}Text`)}</p>
+                    </div>
+                    <Link to={cards[mod].to} className="group relative mt-8 inline-flex w-fit items-center gap-2 text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-text">
+                      {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
+                    </Link>
+                  </div>
                 </div>
-                <Link to={cards[mod].to} className="group relative mt-8 inline-flex w-fit items-center gap-2 text-accent underline decoration-accent/40 underline-offset-4 transition-colors hover:text-text">
-                  {t('landing.cta')} <ArrowRight aria-hidden className="size-4 transition-transform duration-200 group-hover:translate-x-1" />
-                </Link>
               </div>
             </div>
           </div>
