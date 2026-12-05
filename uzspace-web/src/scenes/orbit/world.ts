@@ -1,3 +1,4 @@
+import { P } from '@/shared/lib/palette';
 import { t } from '@/shared/i18n';
 import * as THREE from 'three';
 import { feature, mesh } from 'topojson-client';
@@ -84,12 +85,10 @@ export function makeRegionTexture(): THREE.CanvasTexture {
   // Узбекистан: заливка и светящийся контур
   const uz = countryFeatures.find((f) => f.properties.name === 'Uzbekistan');
   if (uz) {
-    const g = ctx.createLinearGradient(0, 0, W, H);
-    g.addColorStop(0, 'rgba(90,215,255,0.34)'); g.addColorStop(0.6, 'rgba(56,163,219,0.24)'); g.addColorStop(1, 'rgba(186,230,253,0.18)');
-    ctx.fillStyle = g; ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.fill('evenodd');
-    ctx.save(); ctx.shadowColor = 'rgba(90,215,255,0.95)'; ctx.shadowBlur = 34; ctx.strokeStyle = '#fff'; ctx.lineWidth = 8; ctx.lineJoin = 'round';
+    ctx.globalAlpha = 0.28; ctx.fillStyle = P.accent; ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.fill('evenodd'); ctx.globalAlpha = 1;
+    ctx.save(); ctx.shadowBlur = 0; ctx.strokeStyle = P.accent; ctx.lineWidth = 8; ctx.lineJoin = 'round';
     ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.stroke(); ctx.restore();
-    ctx.strokeStyle = '#fff'; ctx.lineWidth = 5; ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.stroke();
+    ctx.strokeStyle = P.text; ctx.lineWidth = 5; ctx.beginPath(); tracePolygons(ctx, uz.geometry, p); ctx.stroke();
   }
 
   // Подписи стран
@@ -104,7 +103,7 @@ export function makeRegionTexture(): THREE.CanvasTexture {
   spacing(0);
   for (const city of CITIES) {
     const [x, y] = p(city.lon, city.lat);
-    ctx.fillStyle = '#ffffff'; ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.283); ctx.fill();
+    ctx.fillStyle = P.text; ctx.beginPath(); ctx.arc(x, y, 9, 0, 6.283); ctx.fill();
     ctx.strokeStyle = 'rgba(218,123,147,0.85)'; ctx.lineWidth = 3; ctx.beginPath(); ctx.arc(x, y, 17, 0, 6.283); ctx.stroke();
     if (city.label) { ctx.textAlign = 'left'; ctx.font = '500 46px Poppins, "Onest Variable", sans-serif'; ctx.fillStyle = 'rgba(255,255,255,0.88)'; ctx.fillText(t(city.key), x + 26, y - 2); }
   }

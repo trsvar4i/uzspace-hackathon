@@ -1,3 +1,4 @@
+import { P } from '@/shared/lib/palette';
 import { useMemo, useRef } from 'react';
 import { useFrame } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -30,8 +31,8 @@ export function Beam({ ctl }: { ctl: OrbitCtl }) {
   const up = useMemo(() => new THREE.Vector3(0, 1, 0), []);
   const dir = useMemo(() => new THREE.Vector3(), []);
   const mid = useMemo(() => new THREE.Vector3(), []);
-  const coolColor = useMemo(() => new THREE.Color('#DA7B93'), []);
-  const hotColor = useMemo(() => new THREE.Color('#F2B8C6'), []);
+  const coolColor = useMemo(() => new THREE.Color(P.accent), []);
+  const hotColor = useMemo(() => new THREE.Color(P.accent), []);
 
   useFrame(({ clock }, dt) => {
     const target = ctl.beacon[ctl.active];
@@ -55,11 +56,11 @@ export function Beam({ ctl }: { ctl: OrbitCtl }) {
     <>
       <mesh ref={cone} frustumCulled={false}>
         <cylinderGeometry args={[0.03, 0.62, 1, 40, 1, true]} />
-        <shaderMaterial ref={mat} vertexShader={vert} fragmentShader={frag} uniforms={{ uTime: { value: 0 }, uPulse: { value: 0 }, uColor: { value: new THREE.Color('#DA7B93') } }} transparent depthWrite={false} blending={THREE.AdditiveBlending} side={THREE.DoubleSide} />
+        <shaderMaterial ref={mat} vertexShader={vert} fragmentShader={frag} uniforms={{ uTime: { value: 0 }, uPulse: { value: 0 }, uColor: { value: new THREE.Color(P.accent) } }} transparent depthWrite={false} blending={THREE.NormalBlending} side={THREE.DoubleSide} />
       </mesh>
       <mesh ref={core} frustumCulled={false}>
         <cylinderGeometry args={[0.006, 0.014, 1, 6, 1, true]} />
-        <meshBasicMaterial color="#ff8a78" transparent opacity={0.7} depthWrite={false} blending={THREE.AdditiveBlending} toneMapped={false} />
+        <meshBasicMaterial color="var(--color-alert)" transparent opacity={0.7} depthWrite={false} blending={THREE.NormalBlending} toneMapped={false} />
       </mesh>
     </>
   );

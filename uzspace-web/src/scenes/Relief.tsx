@@ -222,7 +222,7 @@ export default function Relief({ fromData, toData, labels, bbox, ring, zoneLabel
 
   if (error) return <div role="alert" className="grid size-full place-items-center text-sm text-fg-2">{t('pages.reliefFailed')}</div>;
   return (
-    <div className="relative size-full bg-[radial-gradient(ellipse_at_50%_40%,#141c3a,#070b18_70%)]">
+    <div className="relative size-full bg-bg">
       {arrays ? (
         <Canvas dpr={[1, 1.5]} camera={{ fov: 38, near: 0.05, far: 50 }} gl={{ antialias: true }} aria-label={t('pages.reliefAria')}>
           <Terrain {...arrays} ring={uvRing} mix={mix} goal={goal} zoneOn zoneXZ={zoneXZ} />

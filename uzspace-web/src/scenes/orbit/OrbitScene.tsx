@@ -1,3 +1,4 @@
+import { P } from '@/shared/lib/palette';
 import { Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -143,7 +144,7 @@ export default function OrbitScene({
       onCreated={({ scene, gl }) => {
         gl.domElement.addEventListener('webglcontextlost', (e) => e.preventDefault());
         /* даём браузеру восстановить контекст вместо падения сцены */ scene.background =
-          new THREE.Color('#050b13');
+          new THREE.Color(P.bg);
       }}
       aria-hidden
     >

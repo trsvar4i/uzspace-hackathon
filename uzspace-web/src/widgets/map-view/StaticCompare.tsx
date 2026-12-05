@@ -28,18 +28,18 @@ export function StaticCompare({ images, labels, zones, bbox, showChange, reason 
         <img src={src} alt="" width={800} height={800} className="size-full object-fill" draggable={false} />
         {showChange && images.change && clip && <img src={images.change} alt="" width={800} height={800} className="absolute inset-0 size-full object-fill" draggable={false} />}
         <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible">
-          <rect x="0" y="0" width="100" height="100" fill="none" stroke="#F4EFE9" strokeWidth="0.3" strokeDasharray="1.5 1" vectorEffect="non-scaling-stroke" />
-          {showChange && zones.map((z) => <polygon key={z.id} points={pts(z)} fill="rgb(229 103 92 / 0.12)" stroke="#E5675C" strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
+          <rect x="0" y="0" width="100" height="100" fill="none" stroke="var(--color-text)" strokeWidth="0.3" strokeDasharray="1.5 1" vectorEffect="non-scaling-stroke" />
+          {showChange && zones.map((z) => <polygon key={z.id} points={pts(z)} fill="color-mix(in srgb, var(--color-alert) 12%, transparent)" stroke="var(--color-alert)" strokeWidth="2" vectorEffect="non-scaling-stroke" />)}
         </svg>
       </div>
     </div>
   );
 
   return (
-    <div ref={ref} className="relative size-full overflow-hidden bg-[#2F4454]">
+    <div ref={ref} className="relative size-full overflow-hidden bg-bg">
       {layer(images.before)}
       {layer(images.after, `inset(0 0 0 ${split}%)`)}
-      <div className="pointer-events-none absolute inset-y-0 w-px bg-ink shadow-[0_0_0_1px_rgb(0_0_0/0.35)]" style={{ left: `${split}%` }} />
+      <div className="pointer-events-none absolute inset-y-0 w-px bg-ink" style={{ left: `${split}%` }} />
       <div
         role="slider" tabIndex={0} aria-label={tt('workspace.staticSlider')} aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)}
         onPointerDown={(ev: PointerEvent) => { ev.currentTarget.setPointerCapture(ev.pointerId); set(ev.clientX); }}

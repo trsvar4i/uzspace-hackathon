@@ -1,3 +1,4 @@
+import { P } from '@/shared/lib/palette';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
@@ -75,16 +76,16 @@ function Beacon({ id, ctl }: { id: BeaconId; ctl: OrbitCtl }) {
         </mesh>
         <mesh rotation={[-Math.PI / 2, 0, 0]}>
           <circleGeometry args={[0.13, 24]} />
-          <meshBasicMaterial color="#E5675C" transparent opacity={0.95} />
+          <meshBasicMaterial color={P.alert} transparent opacity={0.95} />
         </mesh>
         <mesh ref={ring} rotation={[-Math.PI / 2, 0, 0]} position={[0, 0.01, 0]}>
           <ringGeometry args={[0.16, 0.2, 40]} />
           <meshBasicMaterial
             ref={ringMat}
-            color="#E5675C"
+            color={P.alert}
             transparent
             depthWrite={false}
-            blending={THREE.AdditiveBlending}
+            blending={THREE.NormalBlending}
           />
         </mesh>
         <mesh position={[0, 0.17, 0]}>

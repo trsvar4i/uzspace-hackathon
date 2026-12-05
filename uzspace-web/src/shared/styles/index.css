@@ -8,53 +8,82 @@
 @import '@fontsource-variable/onest';
 
 /*
- * Ядро палитры (референс проекта):
- *   #2F4454 серо-синий фон · #2E151B бордовый · #DA7B93 розовый акцент · #376E6F бирюзово-зелёный · #1C3334 зелёно-графитовый
- * Остальное — производные тона от этих пяти. Цвета данных (шкала NDVI) оставлены отдельно.
+ * Палитра (тёмная, космическая). Единственное место, где записаны HEX: дальше везде var(--color-*).
+ * Плоские поверхности, без градиентов и свечений. Статусные цвета и шкала NDVI — данные, а не палитра интерфейса.
  */
-@theme {
-  --color-bg-0: #2f4454;   /* фон приложения */
-  --color-bg-1: #1c3334;   /* навигация, панели */
-  --color-bg-2: #274041;   /* приподнятые поверхности */
-  --color-deep: #2e151b;   /* контрастные глубокие панели */
-  --color-line: #35535a;
-  --color-line-2: #4f6f78;
-  --color-fg-1: #f4efe9;
-  --color-fg-2: #c9d3d2;
-  --color-fg-3: #a3b5b7;
-  --color-ink: #f4efe9;
-  --color-accent: #da7b93;      /* активные состояния, выбранная территория, ключевые действия */
-  --color-accent-lt: #eba3b5;   /* акцент для мелкого текста на тёмном */
-  --color-teal: #376e6f;        /* вторичный акцент, аналитические слои */
-  --color-teal-lt: #6fb3b0;
-  --color-sand: #e0b07a;        /* предупреждения, «демо» */
+:root {
+  --color-text: #ececf0;        /* основной текст */
+  --color-text-muted: #9ea2ae;  /* подписи, второстепенный текст */
+  --color-accent: #94dccb;      /* кнопки, ссылки, активные элементы, прогресс */
+  --color-bg: #14161c;          /* фон страницы */
+  --color-bg-2: #22252d;        /* карточки, панели, модалки */
+  --color-extra: #5d7a99;       /* бейджи, вторичные кнопки, рамки, графики */
+
+  /* статусы и данные */
   --color-alert: #e5675c;
+  --color-warn: #e0b07a;
+  --color-ok: #7cc055;
   --color-soil: #b8814f;
   --color-straw: #e6d25a;
   --color-leaf: #7cc055;
   --color-forest: #1f9a4a;
-  --color-space: #15272a;
+}
 
+/* Имена утилит Tailwind ссылаются на переменные из :root (inline: значения не копируются в @theme). */
+@theme inline {
+  --color-text: var(--color-text);
+  --color-text-muted: var(--color-text-muted);
+  --color-accent: var(--color-accent);
+  --color-bg: var(--color-bg);
+  --color-bg-2: var(--color-bg-2);
+  --color-extra: var(--color-extra);
+  --color-alert: var(--color-alert);
+  --color-warn: var(--color-warn);
+  --color-ok: var(--color-ok);
+  --color-soil: var(--color-soil);
+  --color-straw: var(--color-straw);
+  --color-leaf: var(--color-leaf);
+  --color-forest: var(--color-forest);
+
+  /* прежние имена остаются рабочими, но берут цвет из шести переменных */
+  --color-bg-0: var(--color-bg);
+  --color-bg-1: var(--color-bg-2);
+  --color-deep: var(--color-bg);
+  --color-line: color-mix(in srgb, var(--color-extra) 45%, var(--color-bg));
+  --color-line-2: var(--color-extra);
+  --color-fg-1: var(--color-text);
+  --color-fg-2: color-mix(in srgb, var(--color-text) 72%, var(--color-text-muted));
+  --color-fg-3: var(--color-text-muted);
+  --color-ink: var(--color-text);
+  --color-accent-lt: var(--color-accent);
+  --color-teal: var(--color-extra);
+  --color-teal-lt: var(--color-accent);
+  --color-sand: var(--color-warn);
+  --color-space: var(--color-bg);
+}
+
+@theme {
   --font-sans: 'Poppins', 'Onest Variable', system-ui, -apple-system, 'Segoe UI', sans-serif;
 
   --radius-sm: 4px;
   --radius-md: 6px;
   --radius-lg: 8px;
-  --shadow-float: 0 6px 24px rgb(0 0 0 / 0.4), 0 0 0 1px rgb(255 255 255 / 0.04);
+  --shadow-float: 0 0 0 1px var(--color-extra);
 
   --ease-out: cubic-bezier(0.23, 1, 0.32, 1);
   --ease-in-out: cubic-bezier(0.77, 0, 0.175, 1);
   --animate-pulse-ring: pulse-ring 2s var(--ease-out) infinite;
   --animate-shimmer: shimmer 1.4s linear infinite;
-  @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 rgb(218 123 147 / 0.55); } 100% { box-shadow: 0 0 0 16px rgb(218 123 147 / 0); } }
+  @keyframes pulse-ring { 0% { box-shadow: 0 0 0 0 color-mix(in srgb, var(--color-accent) 55%, transparent); } 100% { box-shadow: 0 0 0 16px transparent; } }
   @keyframes shimmer { to { background-position: -200% 0; } }
 }
 
 :root { color-scheme: dark; }
 html, body, #root { height: 100%; }
-body { margin: 0; background: var(--color-bg-0); color: var(--color-fg-1); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
+body { margin: 0; background: var(--color-bg); color: var(--color-text); font-family: var(--font-sans); font-size: 14px; line-height: 1.5; -webkit-font-smoothing: antialiased; font-variant-numeric: tabular-nums; }
 :focus-visible { outline: 2px solid var(--color-accent); outline-offset: 2px; }
-::selection { background: rgb(218 123 147 / 0.3); }
+::selection { background: color-mix(in srgb, var(--color-accent) 30%, transparent); }
+a:not([class]) { color: var(--color-accent); }
 button { font: inherit; }
 button, a, select, [role='slider'] { touch-action: manipulation; -webkit-tap-highlight-color: transparent; }
 p { text-wrap: pretty; }
@@ -65,7 +94,7 @@ h1, h2 { text-wrap: balance; }
 .ndvi-ramp { background: linear-gradient(90deg, #1e5f9a 0%, #8c5a32 10%, #c8aa5a 28%, #e6d25a 42%, #8cbe46 62%, #32963c 82%, #0a642d 100%); }
 
 /* MapLibre */
-.maplibregl-ctrl-scale { background: rgb(28 51 52 / 0.78) !important; color: var(--color-fg-2) !important; border-color: var(--color-fg-3) !important; font-family: var(--font-sans); font-size: 10px; }
+.maplibregl-ctrl-scale { background: color-mix(in srgb, var(--color-bg-2) 85%, transparent) !important; color: var(--color-fg-2) !important; border-color: var(--color-fg-3) !important; font-family: var(--font-sans); font-size: 10px; }
 .maplibregl-canvas { outline: none; }
 
 @media (prefers-reduced-motion: reduce) {

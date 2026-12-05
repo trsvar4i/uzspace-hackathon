@@ -1,3 +1,4 @@
+import { P } from '@/shared/lib/palette';
 import { useEffect, useRef } from 'react';
 import * as echarts from 'echarts/core';
 import { BarChart } from 'echarts/charts';
@@ -22,13 +23,13 @@ export default function ResultChart({ items }: { items: ChartItem[] }) {
       textStyle: { fontFamily: FONT },
       animationDuration: 600, animationEasing: 'cubicOut',
       grid: { left: 8, right: 56, top: 6, bottom: 22, containLabel: true },
-      tooltip: { trigger: 'item', backgroundColor: '#F4EFE9', borderWidth: 0, textStyle: { color: '#2F4454', fontSize: 12, fontFamily: FONT }, formatter: (p: { name: string; value: number }) => `${p.name}: <b>${fmtDelta(p.value)}</b>` },
-      xAxis: { type: 'value', min: -bound, max: bound, splitNumber: 2, axisLabel: { color: '#C9D3D2', fontSize: 11, formatter: (v: number) => fmtDelta(v) }, splitLine: { lineStyle: { color: '#35535A' } } },
-      yAxis: { type: 'category', inverse: true, data: items.map((i) => i.name), axisLine: { lineStyle: { color: '#4F6F78' } }, axisTick: { show: false }, axisLabel: { color: '#F4EFE9', fontSize: 12 } },
+      tooltip: { trigger: 'item', backgroundColor: P.text, borderWidth: 0, textStyle: { color: P.bg, fontSize: 12, fontFamily: FONT }, formatter: (p: { name: string; value: number }) => `${p.name}: <b>${fmtDelta(p.value)}</b>` },
+      xAxis: { type: 'value', min: -bound, max: bound, splitNumber: 2, axisLabel: { color: P.muted, fontSize: 11, formatter: (v: number) => fmtDelta(v) }, splitLine: { lineStyle: { color: P.bg2 } } },
+      yAxis: { type: 'category', inverse: true, data: items.map((i) => i.name), axisLine: { lineStyle: { color: P.extra } }, axisTick: { show: false }, axisLabel: { color: P.text, fontSize: 12 } },
       series: [{
-        type: 'bar', barWidth: 16, data: items.map((i) => ({ value: i.value, itemStyle: { color: i.value < 0 ? '#E5675C' : '#7cc055', borderRadius: 2 } })),
-        label: { show: true, position: 'right', color: '#F4EFE9', fontSize: 12, formatter: (p: { value: number }) => fmtDelta(p.value) },
-        markLine: { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: '#C9D3D2', type: 'solid', width: 1 }, data: [{ xAxis: 0 }] },
+        type: 'bar', barWidth: 16, data: items.map((i) => ({ value: i.value, itemStyle: { color: i.value < 0 ? P.alert : P.ok, borderRadius: 2 } })),
+        label: { show: true, position: 'right', color: P.text, fontSize: 12, formatter: (p: { value: number }) => fmtDelta(p.value) },
+        markLine: { silent: true, symbol: 'none', label: { show: false }, lineStyle: { color: P.muted, type: 'solid', width: 1 }, data: [{ xAxis: 0 }] },
       }],
     });
     const ro = new ResizeObserver(() => chart.resize());

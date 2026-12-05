@@ -1,3 +1,4 @@
+import { P } from '@/shared/lib/palette';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Map as MlMap, Marker, ScaleControl, setWorkerUrl, type GeoJSONSource, type ImageSource, type StyleSpecification } from 'maplibre-gl';
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
@@ -15,7 +16,7 @@ import { t as tr, useT } from '@/shared/i18n';
 setWorkerUrl(URL.createObjectURL(new Blob([workerSource], { type: 'text/javascript' })));
 
 /** Стиль без внешних тайлов — карта полностью работает офлайн. */
-const baseStyle: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': '#2F4454' } }] };
+const baseStyle: StyleSpecification = { version: 8, sources: {}, layers: [{ id: 'bg', type: 'background', paint: { 'background-color': P.bg } }] };
 const PAD = 56;
 const BLINK_MS = 800;
 const prefersReduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -49,7 +50,7 @@ const spotlight = (zone?: Zone): GeoJSON.FeatureCollection<Polygon> => ({
 function addLayers(map: MlMap, p: MapViewProps, role: 'bottom' | 'top') {
   const url = role === 'bottom' ? p.images.before : p.images.after;
   map.addSource('graticule', { type: 'geojson', data: graticule(p.territory.bbox) });
-  map.addLayer({ id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': '#ffffff', 'line-opacity': 0.06, 'line-width': 1 } });
+  map.addLayer({ id: 'graticule', type: 'line', source: 'graticule', paint: { 'line-color': P.text, 'line-opacity': 0.06, 'line-width': 1 } });
   map.addSource('img', { type: 'image', url, coordinates: imageCoords(p.territory.bbox) });
   map.addLayer({ id: 'img', type: 'raster', source: 'img', paint: { 'raster-fade-duration': 0, 'raster-resampling': 'linear' } });
   if (role === 'top') {
@@ -57,12 +58,12 @@ function addLayers(map: MlMap, p: MapViewProps, role: 'bottom' | 'top') {
     map.addLayer({ id: 'change', type: 'raster', source: 'change', layout: { visibility: 'none' }, paint: { 'raster-fade-duration': 0, 'raster-opacity': 0.9 } });
   }
   map.addSource('boundary', { type: 'geojson', data: p.territory.boundary });
-  map.addLayer({ id: 'boundary', type: 'line', source: 'boundary', paint: { 'line-color': '#F4EFE9', 'line-width': 1.5, 'line-dasharray': [3, 2], 'line-opacity': 0.9 } });
+  map.addLayer({ id: 'boundary', type: 'line', source: 'boundary', paint: { 'line-color': P.text, 'line-width': 1.5, 'line-dasharray': [3, 2], 'line-opacity': 0.9 } });
   map.addSource('spotlight', { type: 'geojson', data: spotlight() });
-  map.addLayer({ id: 'spotlight', type: 'fill', source: 'spotlight', paint: { 'fill-color': '#050805', 'fill-opacity': 0, 'fill-opacity-transition': { duration: 700, delay: 0 } } });
+  map.addLayer({ id: 'spotlight', type: 'fill', source: 'spotlight', paint: { 'fill-color': P.bg, 'fill-opacity': 0, 'fill-opacity-transition': { duration: 700, delay: 0 } } });
   map.addSource('zones', { type: 'geojson', data: zonesToGeoJson([]) });
-  map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', layout: { visibility: 'none' }, paint: { 'fill-color': '#E5675C', 'fill-opacity': 0.1 } });
-  map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', layout: { visibility: 'none' }, paint: { 'line-color': '#E5675C', 'line-width': 2.5 } });
+  map.addLayer({ id: 'zones-fill', type: 'fill', source: 'zones', layout: { visibility: 'none' }, paint: { 'fill-color': P.alert, 'fill-opacity': 0.1 } });
+  map.addLayer({ id: 'zones-line', type: 'line', source: 'zones', layout: { visibility: 'none' }, paint: { 'line-color': P.alert, 'line-width': 2.5 } });
 }
 
 /** Плавное движение шторки (до 300 мс; не используем для клавиатурных действий). */
@@ -184,11 +185,11 @@ export function MapView(props: MapViewProps) {
   const tag = 'pointer-events-none absolute top-4 z-10 rounded-sm bg-bg-0/85 px-2.5 py-1 text-xs shadow-float';
   const noBlink = prefersReduced();
   return (
-    <div ref={stageRef} className="relative size-full overflow-hidden bg-[#2F4454]" style={{ ['--split' as string]: props.compare ? `${split}%` : '100%' }}>
+    <div ref={stageRef} className="relative size-full overflow-hidden bg-bg" style={{ ['--split' as string]: props.compare ? `${split}%` : '100%' }}>
       {/* MapLibre сам задаёт контейнеру position:relative, поэтому позиционируем внешние обёртки. */}
       <div className="absolute inset-0"><div ref={bottomEl} className="size-full" role="region" aria-label={tt('workspace.mapBeforeRegion')} /></div>
       <div className="absolute inset-0 [clip-path:inset(0_0_0_var(--split))]"><div ref={topEl} className="size-full" role="region" aria-label={tt('workspace.mapAfterRegion')} /></div>
-      <div className="pointer-events-none absolute inset-0 z-[1] shadow-[inset_0_0_120px_rgb(0_0_0/0.5)]" />
+      
 
       <div className="absolute top-4 right-4 z-10 flex flex-col overflow-hidden rounded-lg bg-bg-0/85 shadow-float">
         {[{ l: tt('workspace.zoomIn'), i: <Plus className="size-4" />, f: () => zoom(1) }, { l: tt('workspace.zoomOut'), i: <Minus className="size-4" />, f: () => zoom(-1) }, { l: tt('workspace.resetView'), i: <Home className="size-4" />, f: reset }].map((b) => (
@@ -200,7 +201,7 @@ export function MapView(props: MapViewProps) {
         <>
           {!blink && (
             <>
-              <div className="pointer-events-none absolute inset-y-0 z-[5] w-px bg-ink shadow-[0_0_0_1px_rgb(0_0_0/0.35)]" style={{ left: 'var(--split)' }} />
+              <div className="pointer-events-none absolute inset-y-0 z-[5] w-px bg-ink" style={{ left: 'var(--split)' }} />
               <div
                 role="slider" tabIndex={0} aria-label={tt('workspace.sliderName')} aria-orientation="horizontal"
                 aria-valuemin={0} aria-valuemax={100} aria-valuenow={Math.round(split)} aria-valuetext={tt('workspace.sliderText', { pct: Math.round(100 - split) })}
@@ -238,7 +239,7 @@ export function MapView(props: MapViewProps) {
       {showChange && images.change && (
         <div className="absolute right-4 bottom-4 z-10 max-w-60 rounded-lg bg-bg-0/90 p-3 text-xs shadow-float">
           <div className="mb-1.5 font-medium">{tt('workspace.legendChange')}</div>
-          <div className="flex items-center gap-2"><span className="h-2.5 w-10 shrink-0 rounded-sm bg-gradient-to-r from-alert/40 to-alert" /><span className="text-fg-2">{tt('workspace.legendDrop')}</span></div>
+          <div className="flex items-center gap-2"><span className="h-2.5 w-10 shrink-0 rounded-sm bg-alert" /><span className="text-fg-2">{tt('workspace.legendDrop')}</span></div>
           <div className="mt-1.5 flex items-center gap-2"><span className="h-3 w-10 shrink-0 rounded-sm border-2 border-alert" /><span className="text-fg-2">{tt('workspace.legendZone')}</span></div>
         </div>
       )}

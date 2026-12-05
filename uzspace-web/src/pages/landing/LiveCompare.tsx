@@ -28,11 +28,11 @@ export function LiveCompare() {
           <img src={img(rec.to)} alt="" width={800} height={800} className="absolute inset-0 size-full object-fill" draggable={false} />
           {a && <img src={a.images.change} alt="" width={800} height={800} className="absolute inset-0 size-full object-fill" draggable={false} />}
         </div>
-        <div className="swipe-line absolute inset-y-0 w-px bg-ink shadow-[0_0_0_1px_rgb(0_0_0/0.35)]" />
+        <div className="swipe-line absolute inset-y-0 w-px bg-ink" />
         {zone && pts && (
           <>
             <svg viewBox="0 0 100 100" preserveAspectRatio="none" className="absolute inset-0 size-full overflow-visible" aria-hidden>
-              <polygon points={pts} fill="rgb(229 103 92 / 0.1)" stroke="#E5675C" strokeWidth="2" vectorEffect="non-scaling-stroke" />
+              <polygon points={pts} fill="color-mix(in srgb, var(--color-alert) 10%, transparent)" stroke="var(--color-alert)" strokeWidth="2" vectorEffect="non-scaling-stroke" />
             </svg>
             <div className="absolute -translate-x-1/2 -translate-y-full rounded-sm bg-bg-0/90 px-2.5 py-1.5 text-xs shadow-float" style={{ left: `${cx}%`, top: `${cy - 9}%` }}>
               <span className="block font-medium">{t('landing.cmpCheck', { zone: zone.label })}</span>

@@ -35,12 +35,12 @@ export function App() {
     <ErrorBoundary fallback={(reset, e) => (
       <div role="alert" className="grid min-h-dvh place-items-center p-6 text-center"><div className="max-w-md">
         <h1 className="text-xl font-medium">{t('common.somethingWrong')}</h1><p className="mt-2 text-sm text-fg-2">{e.message}</p>
-        <button onClick={() => { reset(); location.assign(import.meta.env.VITE_STANDALONE ? '#/workspace' : '/workspace'); }} className="mt-4 cursor-pointer rounded-lg bg-accent px-4 py-2 font-medium text-bg-1">{t('common.reload')}</button>
+        <button onClick={() => { reset(); location.assign(import.meta.env.VITE_STANDALONE ? '#/workspace' : '/workspace'); }} className="mt-4 cursor-pointer rounded-lg bg-accent px-4 py-2 font-medium text-bg">{t('common.reload')}</button>
       </div></div>
     )}>
     <Providers>
       <Router>
-        <a href="#main" className="sr-only-focus fixed top-2 left-2 z-[100] rounded-lg bg-accent px-4 py-2 text-sm font-medium text-bg-1 focus:static">{t('common.skipToContent')}</a>
+        <a href="#main" className="sr-only-focus fixed top-2 left-2 z-[100] rounded-lg bg-accent px-4 py-2 text-sm font-medium text-bg focus:static">{t('common.skipToContent')}</a>
         <Suspense fallback={<div className="grid min-h-dvh place-items-center"><Loader2 className="size-6 animate-spin text-straw" aria-label={t('common.loading')} /></div>}>
           <AppRoutes />
         </Suspense>
