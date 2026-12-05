@@ -1,3 +1,4 @@
+import { currentTier } from '@/shared/lib/device';
 import { P } from '@/shared/lib/palette';
 import { useEffect, useMemo, useRef } from 'react';
 import { useFrame, useLoader, useThree } from '@react-three/fiber';
@@ -7,11 +8,12 @@ import { EARTH_C, LIGHT_DIR, MAP_TARGET, type OrbitCtl } from './ctl';
 import { makeRegionTexture } from './world';
 import { globeVertex, cloudFragment, atmosphereFragment } from './earthShaders';
 import color4k from '../../assets/orbit/earth-color-4096.webp';
+import color2k from '../../assets/orbit/earth-color-2048.webp';
 import surfaceUrl from '../../assets/orbit/earth-surface-2048.webp';
 import cloudsUrl from '../../assets/orbit/earth-clouds-2048.webp';
 
 // Загрузка текстур стартует вместе с чанком сцены, параллельно инициализации WebGL
-useLoader.preload(THREE.TextureLoader, [color4k, surfaceUrl, cloudsUrl]);
+if (currentTier() !== 'none') useLoader.preload(THREE.TextureLoader, [currentTier() === 'high' ? color4k : color2k, surfaceUrl, cloudsUrl]);
 
 /** Поворот Земли: центр карты региона оказывается в нужной точке кадра, север — вверх. */
 function earthQuaternion(): THREE.Quaternion {
@@ -109,7 +111,7 @@ export function Earth({ ctl, lite = false }: { ctl: OrbitCtl; lite?: boolean }) 
   const { gl } = useThree();
   // Choose once: automatic FPS changes must not suspend the scene or reload 8K assets.
   const [color, surface, clouds] = useLoader(THREE.TextureLoader, [
-    color4k,
+    lite ? color2k : color4k,
     surfaceUrl,
     cloudsUrl,
   ]);

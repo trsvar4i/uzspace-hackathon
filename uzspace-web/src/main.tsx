@@ -5,9 +5,11 @@ import '@/shared/styles/index.css';
 import { App } from '@/app/App';
 import { env } from '@/shared/config/env';
 import { readStoredLocale } from '@/shared/i18n';
+import { applyPerfAttribute } from '@/shared/lib/device';
 
 // Язык документа выставляется до первого рендера: английский по умолчанию, явный выбор пользователя сохраняется.
 document.documentElement.lang = readStoredLocale();
+applyPerfAttribute();
 
 /** В режиме mock перехватываем запросы к /api/v1 через MSW — приложение не знает, что бэкенда нет. */
 async function boot() {

@@ -7,8 +7,9 @@ import { Play, Crosshair } from 'lucide-react';
 import type { BBox } from '@/entities/territory/model';
 import { Button } from '@/shared/ui/Button';
 import { useT } from '@/shared/i18n';
+import { currentTier } from '@/shared/lib/device';
 
-const G = 200; // ячеек по стороне
+const G = currentTier() === 'high' ? 200 : 120; // ячеек по стороне (на слабых устройствах реже)
 const SCALE = 0.4; // высота на единицу NDVI
 const SMOOTH = 9; // радиус сглаживания высот в пикселях карты данных: резкие границы полей становятся склонами
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
@@ -224,7 +225,7 @@ export default function Relief({ fromData, toData, labels, bbox, ring, zoneLabel
   return (
     <div className="relative size-full bg-bg">
       {arrays ? (
-        <Canvas dpr={[1, 1.5]} camera={{ fov: 38, near: 0.05, far: 50 }} gl={{ antialias: true }} aria-label={t('pages.reliefAria')}>
+        <Canvas dpr={currentTier() === 'high' ? [1, 1.5] : 1} camera={{ fov: 38, near: 0.05, far: 50 }} gl={{ antialias: currentTier() === 'high' }} aria-label={t('pages.reliefAria')}>
           <Terrain {...arrays} ring={uvRing} mix={mix} goal={goal} zoneOn zoneXZ={zoneXZ} />
           <Rig zoneXZ={zoneXZ} goal={goal} />
         </Canvas>

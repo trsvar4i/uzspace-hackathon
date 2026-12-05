@@ -166,7 +166,7 @@ export default function OrbitScene({
         shadow-camera-far={70}
       />
       <hemisphereLight args={['#080c14', '#8ab5d4', 0.25]} />
-      <Stars ctl={ctl} />
+      <Stars ctl={ctl} lite={lite} />
       <Sun ctl={ctl} />
       <Moon />
       <Suspense fallback={null}>
@@ -176,8 +176,8 @@ export default function OrbitScene({
       <Beam ctl={ctl} />
       <Suspense fallback={null}>
         {/* Локальный GLB (public/models/satellite.glb), иначе процедурная модель. */}
-        <ErrorBoundary fallback={() => <Satellite ctl={ctl} lite={false} />}>
-          <Suspense fallback={<Satellite ctl={ctl} lite={false} />}>
+        <ErrorBoundary fallback={() => <Satellite ctl={ctl} lite={lite} />}>
+          <Suspense fallback={<Satellite ctl={ctl} lite={lite} />}>
             <TripoSatellite ctl={ctl} url={LOCAL_MODEL_URL} />
           </Suspense>
         </ErrorBoundary>

@@ -26,11 +26,11 @@ void main() {
   gl_FragColor = vec4(c, a * vA);
 }`;
 
-export function Stars({ ctl }: { ctl: OrbitCtl }) {
+export function Stars({ ctl, lite = false }: { ctl: OrbitCtl; lite?: boolean }) {
   const group = useRef<THREE.Group>(null);
   const mat = useRef<THREE.ShaderMaterial>(null);
   const geo = useMemo(() => {
-    const N = 2200, pos = new Float32Array(N * 3), size = new Float32Array(N), ph = new Float32Array(N), tint = new Float32Array(N);
+    const N = lite ? 700 : 2200, pos = new Float32Array(N * 3), size = new Float32Array(N), ph = new Float32Array(N), tint = new Float32Array(N);
     for (let i = 0; i < N; i++) {
       const v = new THREE.Vector3().randomDirection().multiplyScalar(70 + Math.random() * 50);
       pos.set([v.x, Math.abs(v.y) * 0.8 - 6 + Math.random() * 4, -Math.abs(v.z) - 20], i * 3); // небо только впереди камеры
@@ -41,7 +41,7 @@ export function Stars({ ctl }: { ctl: OrbitCtl }) {
     g.setAttribute('position', new THREE.BufferAttribute(pos, 3)); g.setAttribute('aSize', new THREE.BufferAttribute(size, 1));
     g.setAttribute('aPhase', new THREE.BufferAttribute(ph, 1)); g.setAttribute('aTint', new THREE.BufferAttribute(tint, 1));
     return g;
-  }, []);
+  }, [lite]);
   useFrame(({ clock, gl }) => {
     if (mat.current) { mat.current.uniforms.uTime.value = clock.elapsedTime; mat.current.uniforms.uPx.value = gl.getPixelRatio(); }
     if (group.current) { group.current.rotation.y = ctl.pointer.x * 0.02; group.current.rotation.x = ctl.pointer.y * 0.012 - ctl.scroll * 0.05; }

@@ -18,6 +18,7 @@ import { ResultPanel } from '@/widgets/result-panel/ResultPanel';
 import { SourceBar } from '@/widgets/source-bar/SourceBar';
 import { StaticCompare } from '@/widgets/map-view/StaticCompare';
 import { useT } from '@/shared/i18n';
+import { useTier } from '@/shared/lib/device';
 
 const NO_ZONES: Zone[] = [];
 const Relief = lazy(() => import('@/scenes/Relief'));
@@ -29,6 +30,7 @@ export default function WorkspacePage() {
   const territory = useTerritory();
   const dates = useDates();
   const s = useWorkspace();
+  const tier = useTier();
   const [params, setParams] = useSearchParams();
   const [view, setView] = useState<'map' | '3d'>(params.get('view') === '3d' ? '3d' : 'map');
   const initialized = useRef(false);
@@ -86,7 +88,7 @@ export default function WorkspacePage() {
   }
   const t = territory.data, d = dates.data;
   const noWebGL = !hasWebGL();
-  const can3d = !!result && !noWebGL && s.quality !== '2d';
+  const can3d = !!result && !noWebGL && tier !== 'none';
   const show3d = can3d && view === '3d';
   const dataOf = (d: string) => d.length ? dates.data?.dates.find((x) => x.date === d)?.data ?? '' : '';
   const useStatic = s.fallbackCompare || noWebGL;

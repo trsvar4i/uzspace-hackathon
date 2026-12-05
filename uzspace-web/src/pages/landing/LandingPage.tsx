@@ -13,6 +13,8 @@ import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { createCtl } from '@/scenes/orbit/ctl';
 import { LiveCompare } from './LiveCompare';
 import { Starfield } from './Starfield';
+import { HeroFallback } from './HeroFallback';
+import { currentTier, useTier } from '@/shared/lib/device';
 import { usePageTitle } from '@/shared/hooks/usePageTitle';
 import { CauseIcon, CompareIcon, NormIcon, PriorityIcon, RecoveryIcon, ZoneIcon } from './FeatureIcons';
 import { Eyebrow, HudFrame } from './Cosmos';
@@ -20,7 +22,7 @@ import { useT } from '@/shared/i18n';
 
 gsap.registerPlugin(ScrollTrigger, useGSAP);
 // Чанк сцены начинает грузиться сразу при открытии страницы, а не после первого рендера.
-const orbitChunk = typeof window !== 'undefined' && hasWebGL() ? import('@/scenes/orbit/OrbitScene') : null;
+const orbitChunk = typeof window !== 'undefined' && hasWebGL() && currentTier() !== 'none' ? import('@/scenes/orbit/OrbitScene') : null;
 const OrbitScene = lazy(() => orbitChunk ?? import('@/scenes/orbit/OrbitScene'));
 /** Когда страница простаивает, подгружаем рабочую область: переход по кнопке становится мгновенным. */
 const prefetchWorkspace = () => {
@@ -77,7 +79,12 @@ export default function LandingPage() {
   const pinned = typeof window !== 'undefined' && !reduced();
   const ModIcon = cards[mod].Icon;
   const [sceneReady, setSceneReady] = useState(false);
-  const use3d = hasWebGL();
+  const tier = useTier();
+  // Если сцена тормозит, не заменяем её плоской версией, а перезапускаем в облегчённом виде
+  const [slow, setSlow] = useState(false);
+  const use3d = hasWebGL() && tier !== 'none';
+  const lite = tier === 'low' || (slow && tier === 'high');
+  const rich = tier === 'high' && !slow;
 
 
   useGSAP(() => {
@@ -101,7 +108,7 @@ export default function LandingPage() {
       });
       gsap.to(hero.current, { opacity: 0, y: -70, ease: 'none', scrollTrigger: { trigger: wrap.current, start: 'top top', end: '14% top', scrub: true } });
       gsap.from('[data-card]', { opacity: 0, y: 36, duration: 0.7, ease: 'power3.out', stagger: 0.12, scrollTrigger: { trigger: '[data-cards]', start: 'top 82%' } });
-      gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
+      if (rich) gsap.utils.toArray<HTMLElement>('[data-parallax]').forEach((el) => {
         gsap.to(el, { y: () => parseFloat(el.dataset.parallax ?? '0') * 3, ease: 'none', scrollTrigger: { trigger: el, start: 'top bottom', end: 'bottom top', scrub: true } });
       });
       gsap.from('[data-step]', { opacity: 0, y: 28, duration: 0.7, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-steps]', start: 'top 82%' } });
@@ -118,18 +125,18 @@ export default function LandingPage() {
       gsap.from('[data-demo]', { opacity: 0, y: 30, duration: 0.8, ease: 'power3.out', stagger: 0.14, scrollTrigger: { trigger: '[data-demo-wrap]', start: 'top 78%' } });
     });
     return () => mm.revert();
-  }, { scope: root, dependencies: [use3d] });
+  }, { scope: root, dependencies: [use3d, rich] });
 
   // Плавная прокрутка (Lenis) в связке с ScrollTrigger: без рывков на колесе и трекпаде
   useEffect(() => {
-    if (reduced()) return;
+    if (reduced() || !rich) return;
     const lenis = new Lenis({ lerp: 0.12 });
     lenis.on('scroll', ScrollTrigger.update);
     const tick = (time: number) => lenis.raf(time * 1000);
     gsap.ticker.add(tick);
     gsap.ticker.lagSmoothing(0);
     return () => { gsap.ticker.remove(tick); lenis.destroy(); };
-  }, []);
+  }, [rich]);
   useEffect(() => {
     if (!sceneReady && use3d) return;
     const idle = window.requestIdleCallback ?? ((cb: () => void) => window.setTimeout(cb, 1500));
@@ -175,10 +182,10 @@ export default function LandingPage() {
             {use3d ? (
               <ErrorBoundary fallback={() => null}>
                 <Suspense fallback={null}>
-                  <OrbitScene key={locale} ctl={ctl} lite={false} onReady={() => setSceneReady(true)} />
+                  <OrbitScene key={`${locale}${lite}`} ctl={ctl} lite={lite} onLowFps={() => setSlow(true)} onReady={() => setSceneReady(true)} />
                 </Suspense>
               </ErrorBoundary>
-            ) : null}
+            ) : <HeroFallback animated={!reduced() && tier !== 'none'} />}
           </div>
 
           {/* Подписи маяков (позиции обновляет сцена) */}
@@ -235,7 +242,7 @@ export default function LandingPage() {
 
         {/* Живой пример: светлее первого экрана, отдельная полоса */}
         <section className="relative z-10 overflow-hidden bg-bg-2 py-20 sm:py-28">
-          <div data-parallax="-8" aria-hidden className="pointer-events-none absolute -inset-y-16 inset-x-0"><Starfield max={140} /></div>
+          <div data-parallax="-8" aria-hidden className="pointer-events-none absolute -inset-y-16 inset-x-0"><Starfield max={rich ? 140 : 50} animated={rich} /></div>
           <div data-demo-wrap className="relative mx-auto grid max-w-6xl items-center gap-12 px-5 md:px-10 lg:grid-cols-[1fr_minmax(0,min(52vh,520px))] lg:gap-20">
             <div>
               <div data-demo><Eyebrow n="01">{t('landing.s1')}</Eyebrow></div>
@@ -251,7 +258,7 @@ export default function LandingPage() {
 
         {/* Как это работает: бордовая полоса, вертикальный ход с крупными номерами */}
         <section className="relative z-10 overflow-hidden bg-bg py-20 sm:py-28">
-          <div data-parallax="-8" aria-hidden className="pointer-events-none absolute -inset-y-16 inset-x-0"><Starfield max={160} /></div>
+          <div data-parallax="-8" aria-hidden className="pointer-events-none absolute -inset-y-16 inset-x-0"><Starfield max={rich ? 160 : 50} animated={rich} /></div>
           <div className="relative mx-auto grid max-w-6xl gap-12 px-5 md:px-10 lg:grid-cols-[minmax(0,5fr)_minmax(0,7fr)] lg:gap-20">
             <div className="lg:sticky lg:top-24 lg:self-start">
               <Eyebrow n="02">{t('landing.s2')}</Eyebrow>

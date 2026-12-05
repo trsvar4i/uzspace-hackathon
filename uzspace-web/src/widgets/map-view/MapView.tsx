@@ -1,4 +1,5 @@
 import { P } from '@/shared/lib/palette';
+import { currentTier } from '@/shared/lib/device';
 import { useCallback, useEffect, useRef, useState, type KeyboardEvent, type PointerEvent } from 'react';
 import { Map as MlMap, Marker, ScaleControl, setWorkerUrl, type GeoJSONSource, type ImageSource, type StyleSpecification } from 'maplibre-gl';
 import workerSource from 'maplibre-gl/dist/maplibre-gl-worker.mjs?raw';
@@ -98,7 +99,7 @@ export function MapView(props: MapViewProps) {
     const p = latest.current, [w, s, e, n] = p.territory.bbox;
     let loaded = 0;
     const make = (el: HTMLElement, role: 'bottom' | 'top') => {
-      const m = new MlMap({ container: el, style: baseStyle, bounds: [w, s, e, n], fitBoundsOptions: { padding: PAD }, attributionControl: false, dragRotate: false, pitchWithRotate: false, maxZoom: 16, minZoom: 8 });
+      const m = new MlMap({ container: el, style: baseStyle, bounds: [w, s, e, n], fitBoundsOptions: { padding: PAD }, attributionControl: false, ...(currentTier() === 'high' ? {} : { pixelRatio: 1, fadeDuration: 0, canvasContextAttributes: { antialias: false } }), dragRotate: false, pitchWithRotate: false, maxZoom: 16, minZoom: 8 });
       m.touchZoomRotate.disableRotation();
       m.addControl(new ScaleControl({ maxWidth: 90, unit: 'metric' }), 'bottom-left');
       m.on('load', () => { m.resize(); m.fitBounds([w, s, e, n], { padding: PAD, duration: 0 }); addLayers(m, latest.current, role); loaded += 1; if (loaded === 2) setReady(true); });
