@@ -32,8 +32,8 @@ const prefetchWorkspace = () => {
 };
 const reduced = () => window.matchMedia?.('(prefers-reduced-motion: reduce)').matches;
 
-/** Доля шага прокрутки, за которую иконка модуля проигрывается целиком; остаток шага она стоит готовой, и только потом идёт следующий. */
-const ANIM_SHARE = 0.8;
+/** Анимация иконки растянута на весь шаг прокрутки: к началу следующего модуля она проиграна целиком. */
+const ANIM_SHARE = 1;
 
 const steps = [1, 2, 3, 4].map((i) => ({ n: `0${i}`, title: `landing.st${i}`, text: `landing.st${i}Text` }));
 
@@ -78,6 +78,7 @@ export default function LandingPage() {
   const [busy, setBusy] = useState(false);
   const [mod, setMod] = useState(0);
   const featRef = useRef<HTMLElement>(null);
+  const lastMod = useRef(0);
   const modWrap = useRef<HTMLDivElement>(null);
   const modRail = useRef<HTMLSpanElement>(null);
   const pinned = typeof window !== 'undefined' && !reduced();
@@ -121,8 +122,14 @@ export default function LandingPage() {
           // Прогресс прокрутки внутри шага ведёт анимацию иконки (--p) и полосу под вкладкой (--seg): без таймеров, ровно за пальцем
           const raw = self.progress * cards.length, idx = Math.min(cards.length - 1, Math.floor(raw)), seg = Math.min(1, raw - idx);
           setMod(idx);
-          featRef.current?.style.setProperty('--p', String(Math.min(1, seg / ANIM_SHARE)));
-          featRef.current?.style.setProperty('--seg', String(seg));
+          const feat = featRef.current;
+          if (feat) {
+            const p = Math.min(1, seg / ANIM_SHARE);
+            // Новый модуль начинается с нуля сразу, внутри шага значение догоняет прокрутку мягко: без ступенек на колесе мыши
+            if (idx !== lastMod.current) { lastMod.current = idx; gsap.set(feat, { '--p': p }); }
+            gsap.to(feat, { '--p': p, duration: 0.45, ease: 'power2.out', overwrite: 'auto' });
+            feat.style.setProperty('--seg', String(seg));
+          }
           if (modRail.current) modRail.current.style.transform = `scaleY(${self.progress})`;
         },
       });
@@ -182,7 +189,7 @@ export default function LandingPage() {
     const top = el.getBoundingClientRect().top + window.scrollY;
     const range = el.offsetHeight - window.innerHeight;
     // встаём в точку шага, где анимация иконки уже проиграна целиком
-    window.scrollTo({ top: top + ((i + ANIM_SHARE + 0.05) / cards.length) * range, behavior: 'smooth' });
+    window.scrollTo({ top: top + ((i + 0.97) / cards.length) * range, behavior: 'smooth' });
   };
 
   /** Стрелки переключают модули, как в стандартном шаблоне вкладок. */
