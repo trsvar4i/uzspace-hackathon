@@ -1,11 +1,14 @@
 import { P } from '@/shared/lib/palette';
-import { Suspense, useEffect, useRef, useState } from 'react';
+import { lazy, Suspense, useEffect, useRef, useState } from 'react';
 import { Canvas, useFrame, useThree } from '@react-three/fiber';
 import * as THREE from 'three';
 import { Earth } from './Earth';
 import { Moon, Stars, Sun } from './Sky';
-import { Satellite } from './Satellite';
-import { TripoSatellite, LOCAL_MODEL_URL } from './TripoSatellite';
+import { TripoSatellite, LOCAL_MODEL_URL, setupLoader } from './TripoSatellite';
+import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
+import { useLoader } from '@react-three/fiber';
+// Процедурный спутник нужен только если файла модели нет: грузим его по требованию вместе с его текстурами
+const Satellite = lazy(() => import('./Satellite').then((m) => ({ default: m.Satellite })));
 import { ErrorBoundary } from '@/shared/ui/ErrorBoundary';
 import { Beam } from './Beam';
 import { LIGHT_DIR, type OrbitCtl } from './ctl';
@@ -38,13 +41,18 @@ const hasModel = () =>
   (modelCheck ??= fetch(LOCAL_MODEL_URL, { method: 'HEAD' })
     .then((r) => r.ok && !(r.headers.get('content-type') ?? '').includes('text/html'))
     .catch(() => false));
+// Загрузка модели стартует вместе с чанком сцены, параллельно текстурам Земли и инициализации WebGL
+if (typeof window !== 'undefined') void hasModel().then((ok) => { if (ok) useLoader.preload(GLTFLoader, LOCAL_MODEL_URL, setupLoader); });
 
+type ModelState = 'checking' | 'glb' | 'procedural';
 function SatelliteModel({ ctl, lite }: { ctl: OrbitCtl; lite: boolean }) {
-  const [ok, setOk] = useState(false);
-  useEffect(() => { let on = true; void hasModel().then((v) => on && setOk(v)); return () => { on = false; }; }, []);
-  return ok ? (
-    <Suspense fallback={<Satellite ctl={ctl} lite={lite} />}><TripoSatellite ctl={ctl} url={LOCAL_MODEL_URL} /></Suspense>
-  ) : <Satellite ctl={ctl} lite={lite} />;
+  const [state, setState] = useState<ModelState>('checking');
+  useEffect(() => { let on = true; void hasModel().then((v) => on && setState(v ? 'glb' : 'procedural')); return () => { on = false; }; }, []);
+  // Пока файл проверяется или грузится, ничего не показываем: процедурную модель с её текстурами не тянем зря
+  if (state === 'checking') return null;
+  return state === 'glb'
+    ? <Suspense fallback={null}><TripoSatellite ctl={ctl} url={LOCAL_MODEL_URL} /></Suspense>
+    : <Suspense fallback={null}><Satellite ctl={ctl} lite={lite} /></Suspense>;
 }
 
 /**
@@ -77,20 +85,26 @@ function Rig({ ctl, onLowFps }: { ctl: OrbitCtl; onLowFps?: () => void }) {
   const look = useRef(new THREE.Vector3());
   const pos = useRef(new THREE.Vector3());
   const tmp = useRef(new THREE.Vector3());
-  const fps = useRef({ n: 0, t: 0 });
+  const fps = useRef({ n: 0, t: 0, slow: 0 });
   const setDpr = useThree((st) => st.setDpr);
 
   useFrame(({ camera, size }, dt) => {
     const c = camera as THREE.PerspectiveCamera;
     const f = fps.current;
-    f.n += 1;
-    f.t += dt;
-    // Адаптивное разрешение: если кадры идут медленно, снижаем плотность пикселей (сцена остаётся той же)
-    if (f.n >= 90) {
-      const rate = f.n / f.t;
-      if (rate < 45) setDpr(1);
-      f.n = 0; f.t = 0;
-      if (rate < 24) onLowFps?.();
+    // Скрытая вкладка и провалы больше 0,25 с (браузер придержал кадры) в замер не идут: это не «слабое железо»
+    if (document.hidden || dt > 0.25) { f.n = 0; f.t = 0; }
+    else {
+      f.n += 1;
+      f.t += dt;
+      // Адаптивное разрешение: если кадры идут медленно, снижаем плотность пикселей (сцена остаётся той же)
+      if (f.n >= 90) {
+        const rate = f.n / f.t;
+        if (rate < 45) setDpr(1);
+        f.n = 0; f.t = 0;
+        // Перезапуск сцены в лёгком виде: только если совсем медленно две проверки подряд
+        f.slow = rate < 18 ? f.slow + 1 : 0;
+        if (f.slow >= 2) { f.slow = 0; onLowFps?.(); }
+      }
     }
 
     sm.current.x += (ctl.pointer.x - sm.current.x) * Math.min(1, dt * 2.5);
@@ -208,7 +222,7 @@ export default function OrbitScene({
       <Beam ctl={ctl} />
       <Suspense fallback={null}>
         {/* Локальный GLB (public/models/satellite.glb), иначе процедурная модель. */}
-        <ErrorBoundary fallback={() => <Satellite ctl={ctl} lite={lite} />}>
+        <ErrorBoundary fallback={() => <Suspense fallback={null}><Satellite ctl={ctl} lite={lite} /></Suspense>}>
           <SatelliteModel ctl={ctl} lite={lite} />
         </ErrorBoundary>
       </Suspense>
